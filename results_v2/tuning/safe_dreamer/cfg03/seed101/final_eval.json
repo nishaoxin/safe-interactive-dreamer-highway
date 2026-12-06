@@ -1,0 +1,23 @@
+{
+  "n_episodes": 50,
+  "mean_return": 14.881600650962588,
+  "std_return": 12.266875293866836,
+  "mean_speed": 18.140854962903347,
+  "mean_length": 53.22,
+  "collision_rate": 0.3,
+  "ego_fault_rate": 0.3,
+  "other_fault_rate": 0.0,
+  "mean_ep_cost": 1.1469332765534772,
+  "mean_step_cost": 0.028633258698396058,
+  "mean_lane_changes": 0.78,
+  "intervention_rate": 0.0,
+  "algo": "tune_safe_dreamer_cfg03_s101",
+  "seed": 101,
+  "total_timesteps": 60000,
+  "cum_collisions": 725,
+  "cum_ef_collisions": 716,
+  "cum_cost": 2315.861910406177,
+  "lagrange": 0.2763803793508549,
+  "total_train_sec": 5134.397548675537,
+  "final_ckpt": "/mnt/workspace/nix3sgh/hw3_wm_v2/results_v2/tuning/safe_dreamer/cfg03/seed101/ckpt/final.pt"
+}

@@ -1,0 +1,46 @@
+{
+  "idm_privileged": {
+    "n_episodes": 100,
+    "mean_return": 29.0176739095766,
+    "mean_speed": 21.62919999001039,
+    "collision_rate": 0.01,
+    "ego_fault_rate": 0.01,
+    "other_fault_rate": 0.0,
+    "mean_step_cost": 0.0025801013690340264,
+    "mean_lane_changes": 0.74,
+    "intervention_rate": 0.0
+  },
+  "idm_same_obs": {
+    "n_episodes": 100,
+    "mean_return": 29.286876980768238,
+    "mean_speed": 22.771844467682158,
+    "collision_rate": 0.08,
+    "ego_fault_rate": 0.08,
+    "other_fault_rate": 0.0,
+    "mean_step_cost": 0.019566653220701214,
+    "mean_lane_changes": 1.08,
+    "intervention_rate": 0.0
+  },
+  "idm_oracle": {
+    "n_episodes": 100,
+    "mean_return": 29.78718619692991,
+    "mean_speed": 22.872291496164095,
+    "collision_rate": 0.08,
+    "ego_fault_rate": 0.08,
+    "other_fault_rate": 0.0,
+    "mean_step_cost": 0.01917484042865646,
+    "mean_lane_changes": 1.32,
+    "intervention_rate": 0.0
+  },
+  "keep_lane": {
+    "n_episodes": 100,
+    "mean_return": -1.1396297914654914,
+    "mean_speed": 30.301476270187326,
+    "collision_rate": 1.0,
+    "ego_fault_rate": 0.88,
+    "other_fault_rate": 0.12,
+    "mean_step_cost": 0.33340956571155284,
+    "mean_lane_changes": 0.0,
+    "intervention_rate": 0.0
+  }
+}

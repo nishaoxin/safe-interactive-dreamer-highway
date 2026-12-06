@@ -1,0 +1,19 @@
+{
+  "dreamer_1proc_sps": 22.49,
+  "dreamer_6proc_sps_list": [
+    13.78,
+    13.78,
+    13.79,
+    13.77,
+    13.76,
+    13.78
+  ],
+  "dreamer_6proc_mean_sps": 13.776666666666666,
+  "ppo_lag_cpu_sps": 36.24,
+  "recppo_lag_cpu_sps": 29.48,
+  "projected_p4_hr": 1.2097749818533752,
+  "projected_p5_pool_hr": 8.191184772965563,
+  "projected_total_nominal_hr": 13.900959754818938,
+  "projected_total_135x_hr": 18.76629566900557,
+  "within_40h_budget": true
+}

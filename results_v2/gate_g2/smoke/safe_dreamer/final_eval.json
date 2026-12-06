@@ -1,0 +1,23 @@
+{
+  "n_episodes": 3,
+  "mean_return": -3.9165796322070214,
+  "std_return": 0.9881078633061863,
+  "mean_speed": 31.930129436016387,
+  "mean_length": 7.666666666666667,
+  "collision_rate": 1.0,
+  "ego_fault_rate": 1.0,
+  "other_fault_rate": 0.0,
+  "mean_ep_cost": 2.648089123227104,
+  "mean_step_cost": 0.3500776610588235,
+  "mean_lane_changes": 0.0,
+  "intervention_rate": 0.0,
+  "algo": "g2_smoke_dreamer",
+  "seed": 0,
+  "total_timesteps": 1500,
+  "cum_collisions": 133,
+  "cum_ef_collisions": 129,
+  "cum_cost": 388.49161643563326,
+  "lagrange": 0.15,
+  "total_train_sec": 61.79638195037842,
+  "final_ckpt": "/mnt/workspace/nix3sgh/hw3_wm_v2/results_v2/gate_g2/smoke/safe_dreamer/ckpt/final.pt"
+}

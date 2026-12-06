@@ -1,0 +1,23 @@
+{
+  "n_episodes": 100,
+  "mean_return": 15.886755100354076,
+  "std_return": 11.769245828636292,
+  "mean_speed": 18.10787183685868,
+  "mean_length": 54.3,
+  "collision_rate": 0.19,
+  "ego_fault_rate": 0.19,
+  "other_fault_rate": 0.0,
+  "mean_ep_cost": 0.6631417037240034,
+  "mean_step_cost": 0.025957803618632237,
+  "mean_lane_changes": 0.98,
+  "intervention_rate": 0.0,
+  "algo": "E7_warmstart_5k_s4",
+  "seed": 4,
+  "total_timesteps": 150000,
+  "cum_collisions": 926,
+  "cum_ef_collisions": 895,
+  "cum_cost": 3539.173986893153,
+  "lagrange": 0.24631969241721932,
+  "total_train_sec": 13199.141353607178,
+  "final_ckpt": "/mnt/workspace/nix3sgh/hw3_wm_v2/results_v2/E7/warmstart_5k/seed4/ckpt/final.pt"
+}

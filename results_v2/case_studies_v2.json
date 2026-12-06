@@ -1,0 +1,64 @@
+{
+  "success": {
+    "seed": 1000010,
+    "sd_ret": 27.146063766061946,
+    "sd_lc": 2,
+    "sd_crashed": false,
+    "sd_len": 60,
+    "wo_ret": 17.689481438869464,
+    "wo_crashed": true,
+    "wo_reason": "rear_end_front",
+    "wo_t_crash": 30.0,
+    "rp_ret": 13.166364507648158,
+    "rp_crashed": true,
+    "rp_reason": "rear_end_front",
+    "rp_t_crash": 25.0
+  },
+  "failure": {
+    "seed": 1000080,
+    "sd_ret": 8.349834772803874,
+    "sd_lc": 4,
+    "sd_reason": "unsafe_cut_in",
+    "sd_t_crash": 21.0,
+    "sd_steps": 42,
+    "crash_speed": 15.893811914148234,
+    "critical_step": {
+      "t_decision": 20.0,
+      "t_outcome": 20.5,
+      "action": "L-LC",
+      "wm_1step_ahead_pred_cost": 0.0032440635841339827,
+      "true_cost": 0.65
+    },
+    "previous_step_LLC_ahead_pred_cost": 0.6785966157913208,
+    "previous_step_action": "FAST",
+    "state_estimate_check": {
+      "note": "cost-head estimate of current posterior state vs true cost of that same state",
+      "t_state": 20.5,
+      "pred": 0.7879779934883118,
+      "true": 0.65
+    },
+    "with_rule_ttc_shield": {
+      "ret": 27.587615744533455,
+      "crashed": false,
+      "steps": 60,
+      "first_interventions": [
+        {
+          "t_decision": 20.0,
+          "policy_action": "L-LC",
+          "shield_action": "IDLE"
+        },
+        {
+          "t_decision": 20.5,
+          "policy_action": "L-LC",
+          "shield_action": "IDLE"
+        },
+        {
+          "t_decision": 21.0,
+          "policy_action": "L-LC",
+          "shield_action": "IDLE"
+        }
+      ],
+      "n_interventions": 18
+    }
+  }
+}

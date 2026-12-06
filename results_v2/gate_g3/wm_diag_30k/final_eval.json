@@ -1,0 +1,23 @@
+{
+  "n_episodes": 30,
+  "mean_return": 4.156758926596681,
+  "std_return": 6.587222734540873,
+  "mean_speed": 15.82268279567395,
+  "mean_length": 52.56666666666667,
+  "collision_rate": 0.23333333333333334,
+  "ego_fault_rate": 0.23333333333333334,
+  "other_fault_rate": 0.0,
+  "mean_ep_cost": 0.9541944235846489,
+  "mean_step_cost": 0.025951148315600858,
+  "mean_lane_changes": 1.0666666666666667,
+  "intervention_rate": 0.0,
+  "algo": "g3_diag_dreamer",
+  "seed": 42,
+  "total_timesteps": 30000,
+  "cum_collisions": 710,
+  "cum_ef_collisions": 689,
+  "cum_cost": 2165.810281058749,
+  "lagrange": 0.3519377261139944,
+  "total_train_sec": 1730.7568838596344,
+  "final_ckpt": "/mnt/workspace/nix3sgh/hw3_wm_v2/results_v2/gate_g3/wm_diag_30k/ckpt/final.pt"
+}

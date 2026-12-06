@@ -1,0 +1,15 @@
+{
+  "name": "g2_smoke_bc",
+  "algo": "bc_5k",
+  "seed": 0,
+  "steps": 500,
+  "demo_steps": 500,
+  "final_eval_seeds": [
+    900000,
+    900001,
+    900002
+  ],
+  "run_dir": "f:\\\u5927\u4e09\u4e0a\u518c\u8bfe\u7a0b\\\u673a\u5668\u4eba\u667a\u80fd\u63a7\u5236\\\u4f5c\u4e1a\u4e09\\results_v2\\gate_g2\\smoke\\bc_5k",
+  "resource": "cpu",
+  "est_cost": 0.5
+}

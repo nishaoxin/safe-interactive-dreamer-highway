@@ -1,0 +1,22 @@
+# Python & virtual environments
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+ENV/
+venv/
+.venv/
+
+# OS & IDE
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+
+# Local Canvas packaging mirror & course handout (not needed in public repo)
+交付_Canvas/
+机器人智能控制_作业3_强化学习项目实践.docx
+
+# Large v1 pre-experiment archive (~227 MB kept locally) & raw logs
+archive_v1/
+logs/

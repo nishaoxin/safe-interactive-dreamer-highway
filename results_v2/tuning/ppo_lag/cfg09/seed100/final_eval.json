@@ -1,0 +1,28 @@
+{
+  "n_episodes": 50,
+  "mean_return": 13.751505354204996,
+  "std_return": 8.570312049930465,
+  "mean_speed": 17.32391333938831,
+  "mean_length": 54.36,
+  "collision_rate": 0.18,
+  "ego_fault_rate": 0.16,
+  "other_fault_rate": 0.02,
+  "mean_ep_cost": 0.7841543047298264,
+  "mean_step_cost": 0.02549024775055139,
+  "mean_lane_changes": 0.06,
+  "intervention_rate": 0.0,
+  "algo": "ppo_lag",
+  "seed": 100,
+  "total_timesteps": 60000,
+  "cum_collisions": 1281,
+  "cum_ef_collisions": 1256,
+  "cum_cost": 3888.899387287842,
+  "lagrange": 0.2643775330789827,
+  "lagrangian_state": {
+    "integral": 26.437753307898273,
+    "prev_cost": 0.02143911834962344,
+    "value": 0.2643775330789827
+  },
+  "total_train_sec": 2185.536148548126,
+  "final_ckpt": "/mnt/workspace/nix3sgh/hw3_wm_v2/results_v2/tuning/ppo_lag/cfg09/seed100/ckpt/final.zip"
+}

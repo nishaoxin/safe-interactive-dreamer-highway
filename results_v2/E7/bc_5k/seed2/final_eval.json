@@ -1,0 +1,17 @@
+{
+  "algo": "bc_5k",
+  "seed": 2,
+  "total_timesteps": 5000,
+  "n_episodes": 100,
+  "mean_return": 9.473316628467597,
+  "mean_speed": 22.43074864031502,
+  "collision_rate": 0.65,
+  "ego_fault_rate": 0.62,
+  "other_fault_rate": 0.03,
+  "mean_step_cost": 0.17649688283964626,
+  "mean_lane_changes": 0.39,
+  "cum_collisions": 10,
+  "cum_ef_collisions": 10,
+  "total_train_sec": 109.84987330436707,
+  "final_ckpt": "/mnt/workspace/nix3sgh/hw3_wm_v2/results_v2/E7/bc_5k/seed2/ckpt/final.pt"
+}

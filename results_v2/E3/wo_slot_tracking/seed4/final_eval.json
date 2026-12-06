@@ -1,0 +1,23 @@
+{
+  "n_episodes": 100,
+  "mean_return": 15.679159721650826,
+  "std_return": 13.125721357324037,
+  "mean_speed": 19.292544432536825,
+  "mean_length": 48.94,
+  "collision_rate": 0.31,
+  "ego_fault_rate": 0.31,
+  "other_fault_rate": 0.0,
+  "mean_ep_cost": 1.1794151919175837,
+  "mean_step_cost": 0.051407205284446054,
+  "mean_lane_changes": 0.39,
+  "intervention_rate": 0.0,
+  "algo": "E3_wo_slot_tracking_s4",
+  "seed": 4,
+  "total_timesteps": 150000,
+  "cum_collisions": 1103,
+  "cum_ef_collisions": 1060,
+  "cum_cost": 3743.981521837791,
+  "lagrange": 0.38124959704253614,
+  "total_train_sec": 13399.297482967377,
+  "final_ckpt": "/mnt/workspace/nix3sgh/hw3_wm_v2/results_v2/E3/wo_slot_tracking/seed4/ckpt/final.pt"
+}

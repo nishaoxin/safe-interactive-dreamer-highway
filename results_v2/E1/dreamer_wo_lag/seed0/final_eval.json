@@ -1,0 +1,23 @@
+{
+  "n_episodes": 100,
+  "mean_return": 9.374550744284406,
+  "std_return": 8.797584519572103,
+  "mean_speed": 16.465011389170378,
+  "mean_length": 51.28,
+  "collision_rate": 0.21,
+  "ego_fault_rate": 0.21,
+  "other_fault_rate": 0.0,
+  "mean_ep_cost": 0.7635041522645242,
+  "mean_step_cost": 0.06309169359689831,
+  "mean_lane_changes": 0.44,
+  "intervention_rate": 0.0,
+  "algo": "E1_dreamer_wo_lag_s0",
+  "seed": 0,
+  "total_timesteps": 150000,
+  "cum_collisions": 1668,
+  "cum_ef_collisions": 1632,
+  "cum_cost": 5688.89330157439,
+  "lagrange": 0.0,
+  "total_train_sec": 12863.169494867325,
+  "final_ckpt": "/mnt/workspace/nix3sgh/hw3_wm_v2/results_v2/E1/dreamer_wo_lag/seed0/ckpt/final.pt"
+}

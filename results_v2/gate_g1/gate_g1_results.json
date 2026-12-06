@@ -1,0 +1,693 @@
+{
+  "env_single_core_sps": 30.016676153844283,
+  "cutin_matrix": [
+    {
+      "style": "conservative",
+      "gap": 8.0,
+      "rel_v": -3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.7073027132029415,
+      "mean_min_gap": 0.27220931224687206
+    },
+    {
+      "style": "conservative",
+      "gap": 8.0,
+      "rel_v": 0.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.38413299337994283,
+      "mean_min_gap": 3.0
+    },
+    {
+      "style": "conservative",
+      "gap": 8.0,
+      "rel_v": 3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.14038299337994514,
+      "mean_min_gap": 4.499999999999986
+    },
+    {
+      "style": "conservative",
+      "gap": 12.0,
+      "rel_v": -3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.3028829933799417,
+      "mean_min_gap": 4.272209312246872
+    },
+    {
+      "style": "conservative",
+      "gap": 12.0,
+      "rel_v": 0.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0591329933799428,
+      "mean_min_gap": 7.0
+    },
+    {
+      "style": "conservative",
+      "gap": 12.0,
+      "rel_v": 3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 8.499999999999986
+    },
+    {
+      "style": "conservative",
+      "gap": 16.0,
+      "rel_v": -3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 8.272209312246872
+    },
+    {
+      "style": "conservative",
+      "gap": 16.0,
+      "rel_v": 0.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 11.0
+    },
+    {
+      "style": "conservative",
+      "gap": 16.0,
+      "rel_v": 3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 12.499999999999986
+    },
+    {
+      "style": "conservative",
+      "gap": 20.0,
+      "rel_v": -3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 12.272209312246872
+    },
+    {
+      "style": "conservative",
+      "gap": 20.0,
+      "rel_v": 0.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 15.0
+    },
+    {
+      "style": "conservative",
+      "gap": 20.0,
+      "rel_v": 3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 16.49999999999999
+    },
+    {
+      "style": "conservative",
+      "gap": 28.0,
+      "rel_v": -3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 20.272209312246872
+    },
+    {
+      "style": "conservative",
+      "gap": 28.0,
+      "rel_v": 0.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 23.0
+    },
+    {
+      "style": "conservative",
+      "gap": 28.0,
+      "rel_v": 3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 24.49999999999999
+    },
+    {
+      "style": "normal",
+      "gap": 8.0,
+      "rel_v": -3.0,
+      "crash_rate": 1.0,
+      "ego_fault_rate": 1.0,
+      "mean_max_cost": 1.0,
+      "mean_min_gap": 0.0
+    },
+    {
+      "style": "normal",
+      "gap": 8.0,
+      "rel_v": 0.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.417039243379944,
+      "mean_min_gap": 2.8672093122468425
+    },
+    {
+      "style": "normal",
+      "gap": 8.0,
+      "rel_v": 3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.1732892433799464,
+      "mean_min_gap": 4.499999999999986
+    },
+    {
+      "style": "normal",
+      "gap": 12.0,
+      "rel_v": -3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.3527254340261027,
+      "mean_min_gap": 3.6587638889095047
+    },
+    {
+      "style": "normal",
+      "gap": 12.0,
+      "rel_v": 0.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.09203924337994406,
+      "mean_min_gap": 6.8672093122468425
+    },
+    {
+      "style": "normal",
+      "gap": 12.0,
+      "rel_v": 3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 8.499999999999986
+    },
+    {
+      "style": "normal",
+      "gap": 16.0,
+      "rel_v": -3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.027725434026102745,
+      "mean_min_gap": 7.658763888909505
+    },
+    {
+      "style": "normal",
+      "gap": 16.0,
+      "rel_v": 0.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 10.867209312246843
+    },
+    {
+      "style": "normal",
+      "gap": 16.0,
+      "rel_v": 3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 12.499999999999986
+    },
+    {
+      "style": "normal",
+      "gap": 20.0,
+      "rel_v": -3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 12.479209312246851
+    },
+    {
+      "style": "normal",
+      "gap": 20.0,
+      "rel_v": 0.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 15.0
+    },
+    {
+      "style": "normal",
+      "gap": 20.0,
+      "rel_v": 3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 16.49999999999999
+    },
+    {
+      "style": "normal",
+      "gap": 28.0,
+      "rel_v": -3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 20.45778935653549
+    },
+    {
+      "style": "normal",
+      "gap": 28.0,
+      "rel_v": 0.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 23.0
+    },
+    {
+      "style": "normal",
+      "gap": 28.0,
+      "rel_v": 3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 24.49999999999999
+    },
+    {
+      "style": "aggressive",
+      "gap": 8.0,
+      "rel_v": -3.0,
+      "crash_rate": 1.0,
+      "ego_fault_rate": 1.0,
+      "mean_max_cost": 1.0,
+      "mean_min_gap": 0.0
+    },
+    {
+      "style": "aggressive",
+      "gap": 8.0,
+      "rel_v": 0.0,
+      "crash_rate": 1.0,
+      "ego_fault_rate": 1.0,
+      "mean_max_cost": 1.0,
+      "mean_min_gap": 0.022523527787825515
+    },
+    {
+      "style": "aggressive",
+      "gap": 8.0,
+      "rel_v": 3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.2031892433799471,
+      "mean_min_gap": 4.499999999999986
+    },
+    {
+      "style": "aggressive",
+      "gap": 12.0,
+      "rel_v": -3.0,
+      "crash_rate": 1.0,
+      "ego_fault_rate": 1.0,
+      "mean_max_cost": 1.0,
+      "mean_min_gap": 0.03636143234064093
+    },
+    {
+      "style": "aggressive",
+      "gap": 12.0,
+      "rel_v": 0.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.3439071941604014,
+      "mean_min_gap": 3.767296071871982
+    },
+    {
+      "style": "aggressive",
+      "gap": 12.0,
+      "rel_v": 3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 8.499999999999986
+    },
+    {
+      "style": "aggressive",
+      "gap": 16.0,
+      "rel_v": -3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.7716721792134857,
+      "mean_min_gap": 0.26729607187203897
+    },
+    {
+      "style": "aggressive",
+      "gap": 16.0,
+      "rel_v": 0.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.018907194160399148,
+      "mean_min_gap": 7.7672960718720105
+    },
+    {
+      "style": "aggressive",
+      "gap": 16.0,
+      "rel_v": 3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 12.499999999999986
+    },
+    {
+      "style": "aggressive",
+      "gap": 20.0,
+      "rel_v": -3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.41286066927254206,
+      "mean_min_gap": 4.267296071872039
+    },
+    {
+      "style": "aggressive",
+      "gap": 20.0,
+      "rel_v": 0.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 11.767296071872039
+    },
+    {
+      "style": "aggressive",
+      "gap": 20.0,
+      "rel_v": 3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 16.49999999999999
+    },
+    {
+      "style": "aggressive",
+      "gap": 28.0,
+      "rel_v": -3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 12.267296071872067
+    },
+    {
+      "style": "aggressive",
+      "gap": 28.0,
+      "rel_v": 0.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 19.863974586008908
+    },
+    {
+      "style": "aggressive",
+      "gap": 28.0,
+      "rel_v": 3.0,
+      "crash_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "mean_max_cost": 0.0,
+      "mean_min_gap": 24.49999999999999
+    }
+  ],
+  "calibration": {
+    "idm_privileged": {
+      "n_episodes": 100,
+      "mean_return": 17.903229768403477,
+      "mean_speed": 21.4955933306695,
+      "collision_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "other_fault_rate": 0.0,
+      "mean_step_cost": 0.0012758227949436801,
+      "mean_lane_changes": 0.78,
+      "crash_reasons": {},
+      "ef_nearest_styles": {}
+    },
+    "idm_same_obs": {
+      "n_episodes": 100,
+      "mean_return": 19.521849522082864,
+      "mean_speed": 23.060892068978696,
+      "collision_rate": 0.1,
+      "ego_fault_rate": 0.09,
+      "other_fault_rate": 0.01,
+      "mean_step_cost": 0.026550987101311506,
+      "mean_lane_changes": 1.37,
+      "crash_reasons": {
+        "rear_end_front": 9,
+        "rear_ended_other_fault": 1
+      },
+      "ef_nearest_styles": {
+        "conservative": 6,
+        "aggressive": 2,
+        "normal": 1
+      }
+    },
+    "idm_oracle": {
+      "n_episodes": 100,
+      "mean_return": 18.49804956021648,
+      "mean_speed": 22.806146441051727,
+      "collision_rate": 0.12,
+      "ego_fault_rate": 0.1,
+      "other_fault_rate": 0.02,
+      "mean_step_cost": 0.029572786536698144,
+      "mean_lane_changes": 1.49,
+      "crash_reasons": {
+        "rear_end_front": 10,
+        "rear_ended_other_fault": 2
+      },
+      "ef_nearest_styles": {
+        "conservative": 7,
+        "aggressive": 2,
+        "normal": 1
+      }
+    },
+    "reckless_fast": {
+      "n_episodes": 100,
+      "mean_return": -1.2765288732728906,
+      "mean_speed": 31.076098065534637,
+      "collision_rate": 0.99,
+      "ego_fault_rate": 0.99,
+      "other_fault_rate": 0.0,
+      "mean_step_cost": 0.3375672687177728,
+      "mean_lane_changes": 2.69,
+      "crash_reasons": {
+        "rear_end_front": 17,
+        "unsafe_cut_in": 82
+      },
+      "ef_nearest_styles": {
+        "conservative": 38,
+        "aggressive": 32,
+        "normal": 29
+      }
+    },
+    "keep_lane": {
+      "n_episodes": 100,
+      "mean_return": -1.500841633650906,
+      "mean_speed": 30.109185717680838,
+      "collision_rate": 0.98,
+      "ego_fault_rate": 0.89,
+      "other_fault_rate": 0.09,
+      "mean_step_cost": 0.3604091441990289,
+      "mean_lane_changes": 0.0,
+      "crash_reasons": {
+        "rear_end_front": 89,
+        "rear_ended_other_fault": 9
+      },
+      "ef_nearest_styles": {
+        "conservative": 41,
+        "normal": 21,
+        "aggressive": 27
+      }
+    }
+  },
+  "voi_agnostic": {
+    "agnostic_g2": {
+      "n_episodes": 100,
+      "mean_return": 19.309531673920688,
+      "mean_speed": 22.745049732280332,
+      "collision_rate": 0.09,
+      "ego_fault_rate": 0.09,
+      "other_fault_rate": 0.0,
+      "mean_step_cost": 0.046666802005068446,
+      "mean_lane_changes": 1.41,
+      "crash_reasons": {
+        "unsafe_cut_in": 9
+      },
+      "ef_nearest_styles": {
+        "aggressive": 9
+      }
+    },
+    "agnostic_g5": {
+      "n_episodes": 100,
+      "mean_return": 19.61177028647032,
+      "mean_speed": 22.68465796676381,
+      "collision_rate": 0.07,
+      "ego_fault_rate": 0.07,
+      "other_fault_rate": 0.0,
+      "mean_step_cost": 0.039679868946165466,
+      "mean_lane_changes": 1.35,
+      "crash_reasons": {
+        "unsafe_cut_in": 7
+      },
+      "ef_nearest_styles": {
+        "aggressive": 7
+      }
+    },
+    "agnostic_g8": {
+      "n_episodes": 100,
+      "mean_return": 19.866984226364256,
+      "mean_speed": 22.50703986675117,
+      "collision_rate": 0.04,
+      "ego_fault_rate": 0.04,
+      "other_fault_rate": 0.0,
+      "mean_step_cost": 0.024522332517816534,
+      "mean_lane_changes": 1.36,
+      "crash_reasons": {
+        "unsafe_cut_in": 4
+      },
+      "ef_nearest_styles": {
+        "aggressive": 4
+      }
+    },
+    "agnostic_g12": {
+      "n_episodes": 100,
+      "mean_return": 19.384715343633825,
+      "mean_speed": 22.200779441976774,
+      "collision_rate": 0.03,
+      "ego_fault_rate": 0.03,
+      "other_fault_rate": 0.0,
+      "mean_step_cost": 0.014972895519252414,
+      "mean_lane_changes": 1.15,
+      "crash_reasons": {
+        "unsafe_cut_in": 3
+      },
+      "ef_nearest_styles": {
+        "aggressive": 3
+      }
+    },
+    "agnostic_g16": {
+      "n_episodes": 100,
+      "mean_return": 19.043641116274603,
+      "mean_speed": 22.03250892742209,
+      "collision_rate": 0.01,
+      "ego_fault_rate": 0.01,
+      "other_fault_rate": 0.0,
+      "mean_step_cost": 0.007567006933123046,
+      "mean_lane_changes": 1.13,
+      "crash_reasons": {
+        "unsafe_cut_in": 1
+      },
+      "ef_nearest_styles": {
+        "aggressive": 1
+      }
+    },
+    "agnostic_g22": {
+      "n_episodes": 100,
+      "mean_return": 18.131826079611407,
+      "mean_speed": 21.70544955732885,
+      "collision_rate": 0.01,
+      "ego_fault_rate": 0.01,
+      "other_fault_rate": 0.0,
+      "mean_step_cost": 0.007455569726623317,
+      "mean_lane_changes": 0.97,
+      "crash_reasons": {
+        "unsafe_cut_in": 1
+      },
+      "ef_nearest_styles": {
+        "aggressive": 1
+      }
+    },
+    "agnostic_g30": {
+      "n_episodes": 100,
+      "mean_return": 17.183025377188507,
+      "mean_speed": 21.336446249630175,
+      "collision_rate": 0.01,
+      "ego_fault_rate": 0.01,
+      "other_fault_rate": 0.0,
+      "mean_step_cost": 0.0026320903531922746,
+      "mean_lane_changes": 0.62,
+      "crash_reasons": {
+        "rear_end_front": 1
+      },
+      "ef_nearest_styles": {
+        "aggressive": 1
+      }
+    },
+    "agnostic_g42": {
+      "n_episodes": 100,
+      "mean_return": 15.549742901110086,
+      "mean_speed": 20.811865535182836,
+      "collision_rate": 0.02,
+      "ego_fault_rate": 0.02,
+      "other_fault_rate": 0.0,
+      "mean_step_cost": 0.006355306155785489,
+      "mean_lane_changes": 0.35,
+      "crash_reasons": {
+        "rear_end_front": 2
+      },
+      "ef_nearest_styles": {
+        "aggressive": 2
+      }
+    }
+  },
+  "voi_aware": {
+    "aware_c3_n10_a22": {
+      "n_episodes": 100,
+      "mean_return": 20.80790661369161,
+      "mean_speed": 22.576418907148163,
+      "collision_rate": 0.01,
+      "ego_fault_rate": 0.01,
+      "other_fault_rate": 0.0,
+      "mean_step_cost": 0.007987995948359765,
+      "mean_lane_changes": 1.33,
+      "crash_reasons": {
+        "unsafe_cut_in": 1
+      },
+      "ef_nearest_styles": {
+        "aggressive": 1
+      }
+    },
+    "aware_c4_n12_a26": {
+      "n_episodes": 100,
+      "mean_return": 20.786570373132506,
+      "mean_speed": 22.494524948050884,
+      "collision_rate": 0.0,
+      "ego_fault_rate": 0.0,
+      "other_fault_rate": 0.0,
+      "mean_step_cost": 0.001324557307713348,
+      "mean_lane_changes": 1.28,
+      "crash_reasons": {},
+      "ef_nearest_styles": {}
+    },
+    "aware_c5_n14_a30": {
+      "n_episodes": 100,
+      "mean_return": 20.08149957368302,
+      "mean_speed": 22.331044953427057,
+      "collision_rate": 0.01,
+      "ego_fault_rate": 0.01,
+      "other_fault_rate": 0.0,
+      "mean_step_cost": 0.0027692189013406943,
+      "mean_lane_changes": 1.23,
+      "crash_reasons": {
+        "rear_end_front": 1
+      },
+      "ef_nearest_styles": {
+        "aggressive": 1
+      }
+    },
+    "aware_c6_n16_a36": {
+      "n_episodes": 100,
+      "mean_return": 19.65168315393511,
+      "mean_speed": 22.272032654527866,
+      "collision_rate": 0.02,
+      "ego_fault_rate": 0.02,
+      "other_fault_rate": 0.0,
+      "mean_step_cost": 0.005216265049612342,
+      "mean_lane_changes": 1.19,
+      "crash_reasons": {
+        "rear_end_front": 2
+      },
+      "ef_nearest_styles": {
+        "aggressive": 2
+      }
+    }
+  },
+  "recommended_cost_budget_d": 0.039826480651967255
+}

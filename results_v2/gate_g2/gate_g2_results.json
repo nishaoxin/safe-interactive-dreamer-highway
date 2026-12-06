@@ -1,0 +1,11 @@
+{
+  "gate_g2_passed": true,
+  "fingerprint": {
+    "seed": 12345,
+    "obs_sum": 69.273969,
+    "rew_sum": -6.661683,
+    "cost_sum": 1.572799,
+    "sha16": "715359a4030cea33"
+  },
+  "smoke_jobs_passed": 4
+}

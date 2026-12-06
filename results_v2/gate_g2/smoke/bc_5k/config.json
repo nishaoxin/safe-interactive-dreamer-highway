@@ -1,0 +1,16 @@
+{
+  "name": "g2_smoke_bc",
+  "algo": "bc_5k",
+  "seed": 0,
+  "steps": 500,
+  "demo_steps": 500,
+  "final_eval_seeds": [
+    900000,
+    900001,
+    900002
+  ],
+  "run_dir": "/mnt/workspace/nix3sgh/hw3_wm_v2/results_v2/gate_g2/smoke/bc_5k",
+  "resource": "cpu",
+  "est_cost": 0.5,
+  "git_commit": "unknown"
+}
