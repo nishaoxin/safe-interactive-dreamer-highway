@@ -1,17 +1,8 @@
-"""Build comprehensive 27-slide academic PPT v2 with all 3 embedded MP4 videos, case studies,
-pseudocode, formal CMDP modeling, 2 dedicated personal reflection slides, and academic integrity statement.
+"""Build the 28-slide PPT for assignment 3 (Chinese), embedding all 8 demo videos.
 
-Output: `report_v2/作业三_PPT_2452628_倪绍鑫.pptx` (ready for Canvas submission)
-
-Design rules strictly enforced:
-- Every slide title states a concrete conclusion (NO internal P0/P1/P2 labels)
-- Consistent Navy (#0F2942) + Teal (#00897B) + Light Slate (#F4F7FA) academic visual system
-- All embedded figures use unified Okabe-Ito colorblind-safe palette & 95% Bootstrap CIs
-- Embeds ALL 3 H.264 MP4 videos (`demo_comparison_v2.mp4`, `imagination_vs_reality_v2.mp4`, `demo_ood_aggr70_shield_v2.mp4`)
-- Zero forbidden boastful words (`显著` strictly reserved for Holm-corrected p_holm < 0.05)
+Output: `report_v2/作业三_PPT_2452628_倪绍鑫.pptx`. Formulas are rendered as images with matplotlib mathtext.
 """
 
-from __future__ import annotations
 
 import os
 import re
@@ -234,14 +225,62 @@ def add_styled_table(
     return shape
 
 
+
+MATH_DIR = os.path.join(REP_DIR, "_math_ppt")
+
+
+def render_formula(latex: str, fontsize: float = 22) -> str:
+    """Render a LaTeX formula to PNG with matplotlib mathtext (Computer Modern), cached by hash."""
+    import hashlib
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+
+    os.makedirs(MATH_DIR, exist_ok=True)
+    plt.rcParams["mathtext.fontset"] = "cm"
+    path = os.path.join(MATH_DIR, hashlib.md5(f"{latex}|{fontsize}".encode("utf-8")).hexdigest()[:12] + ".png")
+    fig = plt.figure(figsize=(0.01, 0.01))
+    fig.text(0, 0, f"${latex}$", fontsize=fontsize, color="#0F2942")
+    fig.savefig(path, dpi=220, bbox_inches="tight", pad_inches=0.04, transparent=True)
+    plt.close(fig)
+    return path
+
+
+def add_formula(slide, latex: str, x, y, max_w, max_h, fontsize: float = 22):
+    return add_picture_fit(slide, render_formula(latex, fontsize), x, y, max_w, max_h)
+
+
+def add_video(slide, mp4: str, x, y, max_w, max_h, poster_idx: int):
+    reader = imageio.get_reader(mp4)
+    fr = reader.get_data(min(poster_idx, reader.count_frames() - 1))
+    reader.close()
+    vh, vw = fr.shape[:2]
+    poster = os.path.join(REP_DIR, "_poster_" + os.path.basename(mp4).replace(".mp4", ".png"))
+    imageio.imwrite(poster, fr)
+    ratio = min(max_w / vw, max_h / vh)
+    w, h = vw * ratio, vh * ratio
+    slide.shapes.add_movie(mp4, Inches(x + (max_w - w) / 2), Inches(y + (max_h - h) / 2), width=Inches(w), height=Inches(h),
+                           poster_frame_image=poster, mime_type="video/mp4")
+    return poster
+
+
 def main():
     prs = Presentation()
     prs.slide_width = Inches(13.333)
     prs.slide_height = Inches(7.5)
     blank = prs.slide_layouts[6]
-    TOTAL = 27
+    TOTAL = 28
+    PAGE = [1]
+    posters: list[str] = []
 
-    # ==================== SLIDE 1: COVER ====================
+    def new_slide(title: str, tag: str):
+        PAGE[0] += 1
+        s = prs.slides.add_slide(blank)
+        set_slide_bg(s, WHITE)
+        add_header(s, title, f"{PAGE[0] - 1:02d} {tag}", PAGE[0], TOTAL)
+        return s
+
+    # ==================== COVER ====================
     s1 = prs.slides.add_slide(blank)
     set_slide_bg(s1, NAVY)
     st1 = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(0), Inches(0), Inches(0.28), Inches(7.5))
@@ -260,14 +299,13 @@ def main():
     r = p.add_run(); r.text = "面向异质交互交通的风险感知潜在世界模型\n高速换道决策研究"
     r.font.name = FONT_CN; r.font.size = Pt(34); r.font.bold = True; r.font.color.rgb = WHITE
     p2 = tf.add_paragraph()
-    r2 = p2.add_run(); r2.text = "Risk-Aware Latent World Model and Constrained Imagination RL for Interactive Highway Lane-Changing"
-    r2.font.name = FONT_EN; r2.font.size = Pt(15.5); r2.font.color.rgb = RGBColor(186, 204, 220)
+    r2 = p2.add_run(); r2.text = "先在“想象”中试错，再在现实中安全行动"
+    r2.font.name = FONT_CN; r2.font.size = Pt(17); r2.font.color.rgb = RGBColor(186, 204, 220)
 
     meta_box = s1.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.9), Inches(4.88), Inches(11.5), Inches(1.78))
     meta_box.adjustments[0] = 0.04
     meta_box.fill.solid(); meta_box.fill.fore_color.rgb = RGBColor(23, 56, 88); meta_box.line.color.rgb = TEAL
     mtf = meta_box.text_frame; mtf.word_wrap = True; mtf.margin_left = Inches(0.28); mtf.margin_top = Inches(0.18)
-    # Highway motif (top-right): 3 lanes, an ego car and NPCs in the deck's style colours
     road = s1.shapes.add_shape(MSO_SHAPE.RECTANGLE, Inches(8.6), Inches(0.34), Inches(4.35), Inches(0.62))
     road.fill.solid(); road.fill.fore_color.rgb = RGBColor(23, 56, 88); road.line.fill.background()
     for ly in (0.34, 0.96):
@@ -285,561 +323,476 @@ def main():
 
     for idx_m, ln_txt in enumerate([
         "汇报人：倪绍鑫　　学号：2452628　　日期：2026 年 12 月",
-        "算力实绩：4 × NVIDIA H20-3e 集群 · 201 次完整训练 + 497 项并行评测 · 零失败完成（13.44 hr）",
-        "实验纪律：先预登记再冻结代码（服务器 Git 提交 b192873）后运行 · 5 种子 × 100 配对回合 · Holm-Bonferroni 校正",
+        "关键词：潜在世界模型 · 约束强化学习 · 部分可观测 · PID-Lagrangian · 想象时域",
+        "核心思路：先学会预测“世界会怎样变化”，在想象中反复试错；把安全写成约束，而不是一个固定惩罚",
     ]):
         pm = mtf.paragraphs[0] if idx_m == 0 else mtf.add_paragraph()
         pm.alignment = PP_ALIGN.LEFT; pm.space_after = Pt(7)
         rm = pm.add_run(); rm.text = ln_txt; rm.font.name = FONT_CN; rm.font.size = Pt(13.5); rm.font.color.rgb = WHITE
 
-    # ==================== SLIDE 2: PROBLEM & RQ1-RQ5 ====================
-    s2 = prs.slides.add_slide(blank); set_slide_bg(s2, WHITE)
-    add_header(s2, "高速交互换道面临试错代价、风格不可见与安全约束三重挑战", "01 问题与 RQ", 2, TOTAL)
-    add_card(s2, 0.45, 1.05, 5.85, 2.78, "课程理论映射（《机器人智能控制》W8 课件）", [
-        "• 分层控制（第 8 / 52 页）：高层 DiscreteMetaAction 输出换道/调速决策，底层控制器负责连续转向与加减速跟踪；",
-        "• 世界模型与想象规划（第 39 / 48 页）：利用潜空间多步想象降低真实试错，并系统检验复合误差与想象时域 H 的权衡；",
-        "• 范式对比与安全约束（第 49 页）：在统一 CMDP 代价预算下开展有模型 vs 无模型、有约束 vs 无约束的 2×2 因子化验证。",
+    # ==================== PROBLEM & RQ ====================
+    s2 = new_slide("高速交互换道面临试错代价、风格不可见与安全约束三重挑战", "问题与 RQ")
+    add_card(s2, 0.45, 1.05, 5.85, 2.78, "选题的由来：课程学习中的感悟", [
+        "• 学习无模型方法时，我感到它们都依赖大量真实试错；换成真实的车，每次试错都可能是事故，能否先在“脑中”试错？",
+        "• 学习基于模型的强化学习时，我被“先学模型再规划”启发，也开始想：模型不准时会怎样？想得越远越好吗？",
+        "• 学习分层控制时，我意识到强化学习只需做“何时换道、要不要减速”的高层决策，底层交给控制器。",
     ], accent=NAVY, body_pt=12.0)
-    add_card(s2, 0.45, 4.02, 5.85, 2.90, "三大核心工程痛点与技术抓手", [
-        "1. 真实碰撞试错代价高 → 样本高效的潜在世界模型 + 潜空间想象强化学习；",
-        "2. 周围车辆驾驶风格不可观测（保守礼让 vs 激进阻挡）→ 8 持久槽位跟踪 + 实体自注意力 + 离散 RSSM 循环记忆；",
-        "3. 模型偏差易被策略钻空子 → 物理锚定残差动力学头 + 稠密加权代价头 + PID-Lagrangian 约束 + 解析护盾对照。",
+    add_card(s2, 0.45, 4.02, 5.85, 2.90, "三大难点与对应思路", [
+        "1. 真实碰撞代价高 → 学一个世界模型，在想象中试错；",
+        "2. 他车风格看不见（礼让 vs 阻挡）→ 持久跟踪每辆车 + 注意力 + 循环记忆，从交互历史中推断；",
+        "3. 策略会钻模型的空子 → 物理先验约束模型、安全写成约束、再用解析护盾兜底。",
     ], accent=TEAL, body_pt=12.0)
-    add_card(s2, 6.55, 1.05, 6.33, 5.87, "五个预登记核心研究问题（RQ1–RQ5）", [
-        "• RQ1（样本效率与在线风险）：在 150k 步预算及无模型 500k 续跑对照下，世界模型能否以更低训练碰撞获得更优安全-效率权衡？",
-        "• RQ2（2×2 因子化安全机制）：在完全相同的代价预算 d = 0.040 下，PID-Lagrangian 在有模型和无模型两类框架中是否都有效？",
-        "• RQ3（隐风格推断证据）：RSSM 隐状态是否编码了不可见的他车风格？线性探针精度、行为指纹与 Oracle 缺口呈现何种关系？",
-        "• RQ4（想象时域与模型偏差）：当残差世界模型超越恒速 CV 基线后，闭环性能与安全性随 H ∈ {3, 5, 10, 15, 25} 如何演变？",
-        "• RQ5（执行期安全层归因）：解析 TTC 护盾与单模型想象拦截各自贡献多少安全收益？单模型拦截是否具备可靠安全保障？",
+    add_card(s2, 6.55, 1.05, 6.33, 5.87, "五个核心研究问题（RQ1–RQ5）", [
+        "• RQ1（样本效率与训练风险）：150k 步内，世界模型能否以更少的训练期碰撞获得更好的安全-效率权衡？无模型方法续训到 500k 步后如何？",
+        "• RQ2（约束在两类框架中的效果）：相同预算 d = 0.040 下，PID-Lagrangian 在有模型和无模型方法中是否都有效？为什么？",
+        "• RQ3（意图推断）：RSSM 的隐状态是否编码了看不见的他车风格？",
+        "• RQ4（想象时域）：模型比恒速外推更准之后，闭环表现随 H ∈ {3, 5, 10, 15, 25} 如何变化？",
+        "• RQ5（安全来自哪里）：解析 TTC 护盾与单模型想象拦截各贡献了多少安全？",
     ], accent=BLUE, body_pt=12.6)
 
-    # ==================== SLIDE 3: RELATED WORK & OPEN-SOURCE VS SELF-DEVELOPED ====================
-    s3 = prs.slides.add_slide(blank); set_slide_bg(s3, WHITE)
-    add_header(s3, "明确界定前人算法借鉴、开源底层依赖与本项目自主实现边界", "02 文献与分工", 3, TOTAL)
+    # ==================== RELATED WORK ====================
+    s3 = new_slide("区分前人方法、开源依赖与本项目自主实现的部分", "文献与分工")
     add_styled_table(
         s3, 0.45, 1.05, 12.43, 2.95,
-        ["前人代表工作", "借鉴的核心机制", "本项目在 v2 中的系统整合与重点验证"],
+        ["前人代表工作", "借鉴的核心思想", "本项目的整合与改动"],
         [
-            ["Social Attention (2019)", "多头自注意力编码车-车空间关系", "耦合 8 持久槽位跟踪与近距驱逐规则，并在 E3 中对照 MLP 编码器与按距离排序观测"],
-            ["DreamerV3 (2023)", "离散分类 RSSM、自由比特 KL、symlog 回归", "提出物理锚定逐槽位残差动力学头 CV(o)+Δ 与米制损失，攻克低维直接解码器难敌 CV 缺陷"],
-            ["SafeDreamer / PID-Lag", "潜空间解耦双 Critic 与 PID 乘子调节", "增加稠密 TTC/间隙加权代价与 35% 风险偏置采样，建立同预算 2×2 无模型对照（PPO-Lag/RecPPO-Lag）"],
-            ["Approx. Shielding (2023)", "利用学习世界模型执行期前瞻过滤动作", "与解析运动学 RuleTTCShield 及 KeepLane 平凡策略并列评测，揭示单模型拦截失效边界（E6）"],
+            ["Social Attention (2019)", "用自注意力建模车与车之间的关系", "加入 8 个持久跟踪槽位，让循环模型能跨步追踪同一辆车；消融对比 MLP 编码器"],
+            ["DreamerV3 (2023)", "离散隐变量 RSSM、在潜空间想象", "提出物理锚定残差头：下一帧 = 恒速外推 + 学到的修正"],
+            ["SafeDreamer / PID-Lag", "想象中的拉格朗日约束、PID 调节乘子", "配合稠密 TTC 代价与风险偏置回放；无模型基线使用相同预算的 PID-Lagrangian"],
+            ["模型护盾 (2023)", "用世界模型前瞻过滤危险动作", "与解析 TTC 护盾、“一直保持车道”策略并列评测，检验其可靠性"],
         ],
         col_widths=[2.45, 3.85, 6.13], font_pt=11.0,
     )
     add_styled_table(
         s3, 0.45, 4.18, 12.43, 2.75,
-        ["系统模块", "复用的开源框架 / 工具库", "本项目自主设计与实现代码（src/ 与 scripts/）"],
+        ["系统模块", "复用的开源框架", "本项目自主实现（src/ 与 scripts/）"],
         [
-            ["仿真与异质交互", "Gymnasium / highway-env 底层车道与运动学", "自研 Env v2：三阶段异质交互（保守/正常/激进）+ 急刹延迟 + 持久槽位 + 稠密代价 + 责任归因"],
-            ["世界模型与安全 RL", "PyTorch 2.7 基础张量与自动微分", "从零完整手写 PyTorch 实现：EntityAttentionEncoder、DiscreteRSSM、ResidualDynamicsHead、双 Critic、PID-Lag、E7 预热"],
-            ["无模型与规则基线", "SB3 / sb3-contrib（PPO / RecPPO / DQN）", "自写 PID-Lagrangian 回调注入同预算奖励塑形；自实现同观测 / 特权 / 风格感知 3 套 IDM+MOBIL 规则基线"],
-            ["评测与工程流水线", "NumPy / SciPy / Matplotlib / ImageIO", "自写 4×H20 LPT 并行调度器、5 种子分层 Bootstrap + Holm 统计脚本、11 张学术图与 3 段渲染视频"],
+            ["仿真与异质交互", "Gymnasium / highway-env", "三阶段异质交互他车（礼让/阻挡/急刹）、持久槽位、稠密代价与碰撞责任归因"],
+            ["世界模型与约束 RL", "PyTorch", "实体注意力编码器、离散 RSSM、残差动力学头、双 Critic、PID-Lagrangian、专家预热"],
+            ["无模型与规则基线", "Stable-Baselines3 / sb3-contrib", "PID-Lagrangian 奖励-代价包装；三档 IDM+MOBIL 规则与 TTC 护盾"],
+            ["评测与可视化", "NumPy / SciPy / Matplotlib", "置信区间与多重比较校正统计、11 张分析图与 8 段演示视频渲染"],
         ],
         col_widths=[2.15, 3.65, 6.63], highlight_rows={0, 1}, font_pt=10.8,
     )
 
-    # ==================== SLIDE 4: V1 CRITIQUE & 3 HARD GATES ====================
-    s4 = prs.slides.add_slide(blank); set_slide_bg(s4, WHITE)
-    add_header(s4, "v1 预实验暴露物理漏洞与对照缺失，驱动 v2 建立三道前置硬门控", "03 v1 复盘与门控", 4, TOTAL)
-    add_card(s4, 0.45, 1.05, 6.05, 2.78, "v1 预实验暴露的 4 项关键问题（完整归档于 archive_v1/）", [
-        "1. 非物理自杀撞击：v1 激进车在自车已切入后仍以 +3.5 m/s² 加速追尾且无急刹，碰撞未区分自车/他车责任；",
-        "2. 对照不公平与盲区：缺少同预算 PPO-Lag / RecPPO-Lag 基线；6 槽位无驱逐致同观测规则碰撞虚高至 26%；",
-        "3. 预算与功效不足：仅 25k 步 × 3 种子，无模型基线远未收敛且缺乏公平超参搜索；",
-        "4. 世界模型未对标 CV：开环预测未拆分持续槽位与新入槽位，未验证能否超过恒速外推。",
+    # ==================== V1 LESSONS ====================
+    s4 = new_slide("第一版实验的教训：先确认问题本身定义对了，再比较算法", "v1 的教训")
+    add_card(s4, 0.45, 1.05, 6.05, 3.05, "第一版（v1）暴露的 4 个问题", [
+        "1. 环境不真实：激进车在自车已经切入后仍全力加速撞上来，且不区分谁的责任；",
+        "2. 对照不对称：带约束的方法去比不带约束的 PPO；6 个槽位没有驱逐规则，近车看不见；",
+        "3. 训练太短：25k 步 × 3 个种子，PPO 类方法远未收敛；",
+        "4. 没和最简单的基线比：世界模型从未与“所有车匀速直行”的恒速外推比较。",
     ], accent=RED, body_pt=11.8)
-    add_card(s4, 6.80, 1.05, 6.08, 2.78, "v2 系统性重构方案（先过门控再跑 4×H20 正式实验）", [
-        "1. 三阶段交互物理 + 责任归因：Stage A/B/C 状态机 + 真实急刹（-6.8 m/s²）+ 人类延迟（p_late=0.75）+ T_c=2 s 责任判定；",
-        "2. 公平 2×2 + 8 持久槽位：补齐 PPO-Lag / RecPPO-Lag / Oracle / 3 规则基线，8 槽位 + 近距驱逐消除盲区；",
-        "3. 公平调参与统计纪律：12 配置随机调参（独立种子）+ 150k 主训 / 500k 续跑 × 5 种子 + 100 配对回合 + Holm 校正；",
-        "4. 物理锚定残差世界模型：先通过 Gate G3（1 步 0.266 m < CV 0.691 m）再冻结代码启动大规模训练。",
+    add_card(s4, 6.80, 1.05, 6.08, 3.05, "从中学到的", [
+        "• 强化学习会忠实地利用环境里的每一个漏洞，环境错了，所有比较都失去意义；",
+        "• 要回答“约束有没有用”，就必须让有/无约束、有/无模型两两对照；",
+        "• 一个模型“好不好”，要先和最朴素的物理基线比；",
+        "• 于是 v2 先修环境、再做两项基础检验，最后才开展完整对比。",
     ], accent=TEAL, body_pt=11.8)
     add_styled_table(
-        s4, 0.45, 4.05, 12.43, 2.85,
-        ["前置硬门控", "冻结验收标准", "v2 实测验收结果（docs/gates.md）", "结论"],
+        s4, 0.45, 4.30, 12.43, 2.62,
+        ["基础检验", "要回答的问题", "结果"],
         [
-            ["Gate G1：环境与 VoI", "无自杀撞击；Style-Aware 帕累托支配 Style-Agnostic；同观测规则全责碰撞 ∈ [2%, 15%]", "保守 0% 撞；Style-Aware 0.0% @ 22.49 m/s 支配 4.0%；idm_same_obs = 9.0% → 冻结 d = 0.040", "PASS"],
-            ["Gate G2：迁移与调度", "本地/服务器同种子逐位一致；4 类算法端到端调度冒烟 0 失败", "跨平台轨迹哈希逐位一致 sha16=715359a4030cea33；4/4 冒烟 1.1 min 通过", "PASS"],
-            ["Gate G3：世界模型", "≥200 序列持续槽位 1 步先验 RMSE < 恒速 CV 基线；高风险代价 AUROC 良好", "单步残差先验 0.266 m vs CV 0.691 m（-61.5%）；纯开环第 2–20 步均优于 CV；AUROC = 0.936", "PASS"],
+            ["环境检验", "他车风格是否真的影响决策？", "切入保守车前方 15 种情形全为 0% 碰撞；按风格调整间隙的策略在 22.49 m/s 下 0% 碰撞，不看风格的策略同速下 4.0%"],
+            ["难度标定", "环境不能太简单也不能太难", "同观测规则基线碰撞率 9.0%，据此设定安全预算 d = 1.5 × 0.0266 ≈ 0.040"],
+            ["世界模型检验", "模型能否比恒速外推更准？", "单步误差 0.266 m vs 恒速外推 0.691 m（低 61.5%）；直接解码（v1 做法）高达 11.9 m"],
         ],
-        col_widths=[2.25, 4.20, 4.98, 1.00], highlight_rows={0, 1, 2}, font_pt=11.0,
+        col_widths=[1.85, 3.35, 7.23], highlight_rows={0, 2}, font_pt=11.0,
     )
 
-    # ==================== SLIDE 5: FORMAL CMDP MODELING (NEW) ====================
-    s5 = prs.slides.add_slide(blank); set_slide_bg(s5, WHITE)
-    add_header(s5, "形式化为部分可观测受限马尔可夫决策过程（POMDP / CMDP）", "04 问题建模", 5, TOTAL)
-    add_card(s5, 0.45, 1.05, 6.10, 2.25, "CMDP 八元组与优化目标", [
-        "• 定义 M = (S, O, A, P, R, C, γ=0.99, d=0.040)，决策步长 Δt = 0.5 s（2 Hz 决策，10 Hz 物理，T_max = 60 步 / 30 s）；",
-        "• 隐状态 S 含 28 辆他车连续运动学与不可见风格标签 z^(i) ∈ {保守 30%, 正常 40%, 激进 30%}；",
-        "• 目标：max_π E[∑ γ^t R(s_t, a_t)]，满足约束 E[(1/T) ∑ C(s_t, a_t)] ≤ d = 0.040；",
-        "• 终止：ego.crashed 或驶出道路立即终止（R = -10.0, C = 1.0）；安全跑满 30 s 截断。",
-    ], accent=NAVY, body_pt=11.4)
-    add_card(s5, 6.78, 1.05, 6.10, 2.25, "分层离散元动作、任务奖励与稠密代价", [
-        "• 动作 A = {0:左换道, 1:保持, 2:右换道, 3:加速, 4:减速}，由底层 PD/IDM 跟踪执行；",
-        "• 任务奖励：R = clip((v - 12)/(34 - 12), 0, 1) + 0.05 - 0.02·I[换道]（碰撞为 -10.0）；",
-        "• 稠密代价 C ∈ [0,1]：基于碰撞时间 TTC（阈值 2.5 s）与车头时距 Gap（1.2 s）横向加权连续融合，碰撞置 1.0；",
-        "• 责任归因：碰撞时回溯 T_c = 2.0 s，区分自车全责（切入/追尾）与他车追尾。",
-    ], accent=TEAL, body_pt=11.4)
+    # ==================== CMDP MODELING ====================
+    s5 = new_slide("把换道问题建模为约束部分可观测马尔可夫决策过程", "问题建模")
+    add_card(s5, 0.45, 1.05, 6.10, 2.15, "约束 POMDP：M = (S, O, A, P, R, C, γ, d)", [
+        "• 隐状态：28 辆他车的运动学 + 看不见的风格（保守 35% / 普通 25% / 激进 40%）；",
+        "• 观测：9×10 实体矩阵（自车 + 8 个持久跟踪槽位）；",
+        "• 每 0.5 s 决策一次，仿真 10 Hz，单回合最长 30 s，γ = 0.99。",
+    ], accent=NAVY, body_pt=11.6)
+    add_card(s5, 6.78, 1.05, 6.10, 2.15, "动作、奖励与安全代价", [
+        "• 动作：左变道 / 保持 / 右变道 / 加速 / 减速，底层控制器跟踪执行；",
+        "• 奖励：速度收益 + 存活奖励 − 轻微变道惩罚，碰撞 −10；",
+        "• 代价：由 TTC 与净距算出的 [0, 1] 连续风险，碰撞为 1；碰撞再区分自车全责与被追尾。",
+    ], accent=TEAL, body_pt=11.6)
+    band = s5.shapes.add_shape(MSO_SHAPE.ROUNDED_RECTANGLE, Inches(0.45), Inches(3.34), Inches(12.43), Inches(1.30))
+    band.adjustments[0] = 0.06
+    band.fill.solid(); band.fill.fore_color.rgb = LIGHT_BG; band.line.color.rgb = BORDER
+    tb = s5.shapes.add_textbox(Inches(0.62), Inches(3.40), Inches(2.6), Inches(1.2))
+    tf = tb.text_frame; tf.word_wrap = True
+    r = tf.paragraphs[0].add_run(); r.text = "优化目标"; r.font.name = FONT_CN; r.font.size = Pt(13); r.font.bold = True; r.font.color.rgb = NAVY
+    p = tf.add_paragraph(); r = p.add_run(); r.text = "安全被写成约束，它的“价格” λ 由学习过程自己决定"
+    r.font.name = FONT_CN; r.font.size = Pt(11); r.font.color.rgb = DARK
+    add_formula(s5, r"\max_{\pi}\; \mathbb{E}_{\pi}\left[\sum_{t=0}^{T-1} \gamma^t R(s_t, a_t)\right] \quad \mathrm{s.t.} \quad \mathbb{E}_{\pi}\left[\dfrac{1}{T}\sum_{t=0}^{T-1} C(s_t, a_t)\right] \leq d = 0.040",
+                3.30, 3.42, 9.45, 1.14)
     add_styled_table(
-        s5, 0.45, 3.50, 12.43, 3.45,
-        ["局部观测槽位（形状 9 × 10，归一化至 [-5, 5]）", "维 0", "维 1–2", "维 3–4", "维 5–6", "维 7–8", "维 9"],
+        s5, 0.45, 4.80, 12.43, 2.15,
+        ["观测槽位（9 × 10）", "维 0", "维 1–2", "维 3–4", "维 5–6", "维 7–8", "维 9"],
         [
-            ["槽 0（自车 Ego）", "存在=1", "0, 0", "(vx-25)/15, vy/5", "车道号/3, 目标车道差", "航向 sinψ, 速度比", "0（基准）"],
-            ["槽 1–8（持久槽位他车，[-44, +91] m）", "存在 {0,1}", "相对纵/横距 dx/100, dy/16", "相对纵/横速 Δvx/15, Δvy/5", "航向 sinψ, 横向偏移/4", "相对加速度 Δax/5, TTC 倒数", "槽位驻留时长 age/10"],
-            ["Oracle 特权对照（仅 E1/E2 上界）", "同上", "同上", "同上", "同上", "同上", "额外拼接 3 维风格 one-hot（13 维）"],
+            ["槽 0（自车）", "存在 = 1", "0, 0", "纵/横向速度", "车道号、目标车道偏移", "车速、正在变道", "距上次变道时长"],
+            ["槽 1–8（他车）", "存在 {0,1}", "相对纵/横距", "相对纵/横速", "相对车道、航向", "估计纵向加速度、变道标志", "已跟踪时长"],
+            ["Oracle 对照", "同上", "同上", "同上", "同上", "同上", "另附 3 维真实风格（9×13）"],
         ],
-        col_widths=[3.25, 1.15, 1.85, 1.85, 1.55, 1.55, 1.23], highlight_rows={1}, font_pt=10.4,
+        col_widths=[2.35, 1.25, 1.65, 1.65, 2.05, 2.25, 1.23], highlight_rows={1}, font_pt=10.4,
     )
 
-    # ==================== SLIDE 6: ENV V2 & VOI (GATE G1) ====================
-    s6 = prs.slides.add_slide(blank); set_slide_bg(s6, WHITE)
-    add_header(s6, "三阶段交互消除自杀撞击，已知风格策略严格帕累托支配风格无关基线", "05 环境与 VoI", 6, TOTAL)
+    # ==================== ENV & VOI ====================
+    s6 = new_slide("他车风格确实影响决策：知道风格的策略又快又安全", "环境检验")
     add_picture_fit(s6, os.path.join(FIG_DIR, "fig02_gate_g1_voi_v2.png"), 0.40, 1.00, 12.50, 4.55)
-    add_card(s6, 0.45, 5.65, 3.95, 1.32, "物理真实性验证（左图）", [
-        "• 保守车全部 15 组均 0% 碰撞；",
-        "• 激进车 >=16 m 紧急制动成功，彻底消除 v1 漏洞。",
+    add_card(s6, 0.45, 5.65, 3.95, 1.32, "环境物理可信（左图）", [
+        "• 切入保守车前方：15 种情形均 0% 碰撞；",
+        "• 激进车在 16 m 以上都能刹住，不再“自杀式撞击”。",
     ], accent=BLUE, body_pt=11.5)
-    add_card(s6, 4.68, 5.65, 4.05, 1.32, "VoI 帕累托支配（右图）", [
-        "• Style-Aware 达 0.0% 碰撞 @ 22.49 m/s；",
-        "• 严格支配 Style-Agnostic（4.0% @ 22.51 m/s）。",
+    add_card(s6, 4.68, 5.65, 4.05, 1.32, "知道风格的价值（右图）", [
+        "• 按风格调整间隙：22.49 m/s 下 0% 碰撞；",
+        "• 不看风格：同样车速下碰撞率 4.0%。",
     ], accent=TEAL, body_pt=11.5)
-    add_card(s6, 9.00, 5.65, 3.88, 1.32, "难度标定与冻结预算", [
-        "• idm_same_obs 全责碰撞 9.0%（目标 2–15%）；",
-        "• 冻结共享安全预算 d = 1.5×0.0266 = 0.040。",
+    add_card(s6, 9.00, 5.65, 3.88, 1.32, "难度标定与安全预算", [
+        "• 同观测规则基线碰撞率 9.0%；",
+        "• 安全预算 d = 1.5 × 0.0266 ≈ 0.040。",
     ], accent=NAVY, body_pt=11.5)
 
-    # ==================== SLIDE 7: GATE G3 WORLD MODEL DIAGNOSIS (NEW) ====================
-    s7 = prs.slides.add_slide(blank); set_slide_bg(s7, WHITE)
-    add_header(s7, "物理锚定残差头加米制损失攻克直接解码器缺陷，Gate G3 单步误差较 CV 降 61.5%", "06 世界模型诊断", 7, TOTAL)
+    # ==================== WM DIAGNOSIS ====================
+    s7 = new_slide("不让网络从零学物理：残差世界模型比恒速外推准 61.5%", "世界模型检验")
     add_picture_fit(s7, os.path.join(FIG_DIR, "fig_gate_g3_wm_diag.png"), 0.40, 1.00, 12.50, 4.52)
-    add_card(s7, 0.45, 5.62, 4.00, 1.35, "诊断发现直接解码器痛点", [
-        "• 首次 30k 诊断中，直接坐标解码器 1 步先验达 1.564 m，惜败恒速 CV 基线（1.532 m）；",
-        "• 根因：归一化 dx/100 残差平方仅 10⁻⁵ 量级。",
+    add_card(s7, 0.45, 5.62, 4.00, 1.35, "一开始的问题", [
+        "• 直接预测坐标的解码器误差 1.56 m，甚至不如恒速外推（1.53 m）；",
+        "• 原因：归一化坐标的误差太小，梯度被淹没。",
     ], accent=RED, body_pt=11.2)
-    add_card(s7, 4.68, 5.62, 4.00, 1.35, "米制物理锚定残差头修复", [
-        "• 改为 o_hat = CV(o_{t-1}) + Δ(prior, o_{t-1})，末层零初始化并还原米/米每秒量纲计算 MSE；",
-        "• 屏蔽驱逐新入槽位（age < 0.08）防跳变污染。",
+    add_card(s7, 4.68, 5.62, 4.00, 1.35, "改进思路", [
+        "• 下一帧 = 恒速外推 + 网络学到的修正，误差以米为单位计算；",
+        "• 排除刚换车、位置会“瞬移”的槽位。",
     ], accent=TEAL, body_pt=11.2)
-    add_card(s7, 8.91, 5.62, 3.97, 1.35, "Gate G3 复测一举通过", [
-        "• 30k：单步 0.266 vs CV 0.691 m（-61.5%），开环第 2–20 步优于 CV；",
-        "• 150k：单步 0.236 vs CV 0.752 m（-68.6%），AUROC 0.978。",
+    add_card(s7, 8.91, 5.62, 3.97, 1.35, "改进后的效果", [
+        "• 单步误差 0.266 m vs 恒速外推 0.691 m；",
+        "• 训练完成后 0.236 m vs 0.752 m，代价头 AUROC 0.978。",
     ], accent=BLUE, body_pt=11.2)
 
-    # ==================== SLIDE 8: ARCHITECTURE & 2.80M PARAMETERS ====================
-    s8 = prs.slides.add_slide(blank); set_slide_bg(s8, WHITE)
-    add_header(s8, "融合实体注意力、残差世界模型与解耦双 Critic（总计 2.80M 参数）", "07 系统架构", 8, TOTAL)
+    # ==================== ARCHITECTURE ====================
+    s8 = new_slide("整体框架：实体注意力 + 残差世界模型 + 双 Critic 约束想象（2.80M 参数）", "系统架构")
     add_picture_fit(s8, os.path.join(FIG_DIR, "fig01_architecture_v2.png"), 0.35, 0.96, 8.55, 5.95)
     add_styled_table(
         s8, 9.02, 1.02, 3.86, 3.98,
-        ["核心子模块", "参数量", "占比"],
+        ["子模块", "参数量", "占比"],
         [
-            ["EntityAttentionEncoder", "287,168", "10.3%"],
-            ["DiscreteRSSM (16×16)", "792,576", "28.3%"],
-            ["ObsDecoder", "221,274", "7.9%"],
-            ["ResidualDynamicsHead", "307,657", "11.0%"],
-            ["Reward + Continue", "396,802", "14.2%"],
-            ["CostHead (加权 BCE)", "198,401", "7.1%"],
-            ["DiscreteActor (5 动作)", "199,429", "7.1%"],
-            ["Dual Critics (V_R, V_C)", "396,802", "14.2%"],
-            ["合计可训练参数", "2,800,109", "100%"],
+            ["实体注意力编码器", "287,168", "10.3%"],
+            ["离散 RSSM（16×16）", "792,576", "28.3%"],
+            ["观测解码器", "221,274", "7.9%"],
+            ["残差动力学头", "307,657", "11.0%"],
+            ["奖励头 + 继续头", "396,802", "14.2%"],
+            ["代价头", "198,401", "7.1%"],
+            ["策略网络（5 动作）", "199,429", "7.1%"],
+            ["奖励/代价双 Critic", "396,802", "14.2%"],
+            ["合计", "2,800,109", "100%"],
         ],
         col_widths=[2.12, 0.98, 0.76], highlight_rows={3, 8}, font_pt=9.6,
     )
-    add_card(s8, 9.02, 5.14, 3.86, 1.82, "三大关键架构协同", [
-        "• 残差动力学：锚定运动学先验；",
-        "• 风险过采样(35%) + 1/5/15 加权代价；",
-        "• 解耦双 Critic 隔离 λ 漂移干扰。",
+    add_card(s8, 9.02, 5.14, 3.86, 1.82, "三个关键设计", [
+        "• 物理先验：只学偏离匀速的部分；",
+        "• 让稀有危险样本被看见：35% 风险采样 + 加权；",
+        "• 双 Critic：奖励与代价分开估计。",
     ], accent=TEAL, body_pt=11.0, title_pt=12.0)
 
-    # ==================== SLIDE 9: ALGORITHM 1 PSEUDOCODE & EQUATIONS (NEW) ====================
-    s9 = prs.slides.add_slide(blank); set_slide_bg(s9, WHITE)
-    add_header(s9, "Safe-Interactive Dreamer 算法主循环与约束想象核心数学更新", "08 伪代码与公式", 9, TOTAL)
-    add_card(s9, 0.45, 1.05, 6.45, 5.90, "Algorithm 1: Safe-Interactive Dreamer 主训练循环", [
-        "Init: WorldModel φ, Actor θ, Critics (V_R, V_C), Replay D, λ=0, I_c=0",
-        "1: Warm-up: 收集 1,000 步随机序列 (E7 为 5k 专家离线预热 800 步)",
-        "2: for env_step = 1 to N_total (150,000) do",
-        "3:   e_t = EntityAttentionEncoder(o_t)",
-        "4:   h_t, z_t ~ Posterior(h_{t-1}, z_{t-1}, a_{t-1}, e_t)",
-        "5:   a_t ~ π_θ(· | h_t, z_t)  [1% 均匀混合探索]",
-        "6:   执行 a_t 得 (o_{t+1}, r_t, c_t, done_t) 并写入序列回放缓冲区 D",
-        "7:   if env_step mod 4 == 0 then  // 训练步与交互步比 1:4",
-        "8:     从 D 采样 L=24 序列批（35% 风险偏置：优先含 c>=0.25 或碰撞）",
-        "9:     最小化 L_WM = L_obs + w_res·L_res + 2L_rew + L_cont + w_cost·L_cost + L_KL",
-        "10:    冻结 φ，从后验状态批采样最多 256 个起点展开 H 步潜空间想象",
-        "11:    分别预测 (r_hat, c_hat, γ_hat)，计算回报与代价 λ-Return (G^R, G^C)",
-        "12:    更新解耦双 Critic (symlog V_R, softplus V_C) + EMA 目标网络",
-        "13:    组合归一化优势 A^total = (A^R - λ·A^C)/(1 + 0.35λ) 更新 Actor θ",
-        "14:    PID 更新乘子：Δ_c = c_bar_imag - d，I_c ← clip(I_c + Δ_c, 0, I_max)",
-        "15:    λ ← clip(K_p·max(Δ_c, 0) + K_i·I_c + K_d·max(Δ_c - Δ_prev, 0), 0, λ_max)",
-        "16: end for",
-    ], accent=NAVY, bg=CODE_BG, body_pt=10.2, title_pt=12.5, mono=True)
-    add_card(s9, 7.12, 1.05, 5.76, 1.85, "1. 物理锚定米制残差损失（屏蔽新入驱逐槽位）", [
-        "• o_hat_t = CV(o_{t-1}) + Δ_φ(s_prior_t, o_{t-1})；",
-        "• 在持久掩码 M_p（age_norm ≥ 0.08）上还原米制坐标与速度误差：",
-        "  L_res = Mean_{M_p}[ 0.5(Δx²+Δy²) + 0.15(Δvx²+Δvy²) + 1.5·L_other ]",
-    ], accent=TEAL, body_pt=11.2, title_pt=12.5)
-    add_card(s9, 7.12, 3.06, 5.76, 1.85, "2. 分级加权代价与解耦双 Critic", [
-        "• 高风险稀疏信号易被漏检 → CostHead 采用三级权重 BCE：",
-        "  w(c) = 1.0 (c<0.2),  5.0 (0.2≤c<0.9),  15.0 (c≥0.9 碰撞)；",
-        "• 回报 Critic 用 symlog 抗极值，代价 Critic 用 softplus 保证非负。",
-    ], accent=AMBER, body_pt=11.2, title_pt=12.5)
-    add_card(s9, 7.12, 5.07, 5.76, 1.88, "3. 稳定化拉格朗日优势与 PID 防振荡", [
-        "• 分母 (1 + 0.35λ) 防止乘子增大时策略梯度尺度剧烈漂移；",
-        "• 相比固定 λ 或纯积分乘子，PID-Lagrangian 快速响应违约并避免过冲；",
-        "• E3 消融直接证实：固定 λ=1.0 致车速跌至 16.0 m/s（过度保守）。",
-    ], accent=BLUE, body_pt=11.2, title_pt=12.5)
+    # ==================== ALGORITHM & FORMULAS ====================
+    s9 = new_slide("算法流程：先学世界模型，再在想象中做约束优化", "算法与公式")
+    add_card(s9, 0.45, 1.05, 6.45, 5.90, "算法 1：Safe-Interactive Dreamer 主循环", [
+        "1. 编码器 + RSSM 把最新观测压缩为潜状态 s = (h, z)；",
+        "2. 策略网络选择动作，在真实环境执行，得到奖励 r 与代价 c；",
+        "3. 存入序列回放池，并标记高风险 / 碰撞片段；",
+        "4. 每 4 个交互步训练一次：",
+        "  - 按“35% 高风险 + 65% 均匀”采样长度 24 的序列；",
+        "  - 更新世界模型：重构、残差动力学、奖励、代价（分级加权）与 KL 损失；",
+        "  - 固定世界模型，从后验状态出发在潜空间想象 H 步；",
+        "  - 两个 Critic 分别估计奖励与代价的 λ-回报和优势 A_R、A_C；",
+        "  - 用 PID 控制器根据“想象代价 − 预算 d”更新乘子 λ；",
+        "  - 用组合优势更新策略，并分别更新两个 Critic。",
+        "5. 重复直到 150k 真实交互步。",
+    ], accent=NAVY, bg=CODE_BG, body_pt=12.0, title_pt=12.5)
+    add_card(s9, 7.12, 1.05, 5.76, 1.85, "1. 物理锚定残差：只学偏离匀速的部分", [
+        "• CV 为恒速外推，Δ 为网络预测的修正量。",
+    ], accent=TEAL, body_pt=11.2, title_pt=12.5, autofit=False)
+    add_formula(s9, r"\hat{o}_t = \mathrm{CV}(o_{t-1}) + \Delta_\phi(s^{\mathrm{prior}}_t,\, o_{t-1})", 7.40, 1.95, 5.30, 0.85)
+    add_card(s9, 7.12, 3.06, 5.76, 1.85, "2. 双 Critic 组合优势：λ 只在最后出现", [
+        "• 奖励与代价的价值分开学，各自目标平稳。",
+    ], accent=AMBER, body_pt=11.2, title_pt=12.5, autofit=False)
+    add_formula(s9, r"A^{\mathrm{total}}_k = \dfrac{A^R_k - \lambda A^C_k}{1 + 0.35\lambda}", 7.40, 3.88, 5.30, 0.98)
+    add_card(s9, 7.12, 5.07, 5.76, 1.88, "3. PID 调节 λ：一个以代价为被控量的反馈回路", [
+        "• Δc = 想象平均代价 − 预算 d；超预算越多、越久，λ 越大。",
+    ], accent=BLUE, body_pt=11.2, title_pt=12.5, autofit=False)
+    add_formula(s9, r"\lambda \leftarrow \mathrm{clip}\left(K_p\,\Delta_c^{+} + K_i\,I_c + K_d\,\dot{\Delta}_c^{+},\ 0,\ \lambda_{\max}\right)", 7.40, 5.92, 5.30, 0.92)
 
-    # ==================== SLIDE 10: PROTOCOL & 4xH20 CLUSTER ====================
-    s10 = prs.slides.add_slide(blank); set_slide_bg(s10, WHITE)
-    add_header(s10, "先冻结预登记再上 4×H20 集群，实现 201 次训练零失败的严格公平对照", "09 实验设置", 10, TOTAL)
-    add_card(s10, 0.45, 1.05, 6.05, 2.85, "公平性与防数据窥探纪律（docs/preregistration.md）", [
-        "• 冻结版本：预登记于 Git 提交 d4d85a2，正式训练代码冻结于 b192873（哈希写入每个运行的 config.json）；",
-        "• 公平调参（96 runs）：4 代表方法各 12 组随机超参 × 独立调参种子 {100, 101} × 60k 步，最优超参对称传递至无约束对照；",
-        "• 独立配对评测：正式训练种子 {0..4}，最终测试共用固定 100 回合（1_000_000..1_000_099，500 回合/方法）；",
-        "• 仅报告最终检查点：禁止事后挑最佳模型；采用 Holm-Bonferroni 校正，仅 p_holm < 0.05 称“显著”。",
+    # ==================== EXPERIMENT SETUP ====================
+    s10 = new_slide("实验设计：相同预算下的有/无模型 × 有/无约束对照", "实验设置")
+    add_card(s10, 0.45, 1.05, 6.05, 2.85, "对比方法", [
+        "• 本文方法；去掉约束的同一世界模型（Dreamer，λ = 0）；能看到真实风格的 Oracle 版本；",
+        "• 无模型：PPO、RecurrentPPO（LSTM 记忆）及各自的 PID-Lagrangian 版本、DQN；",
+        "• 规则：IDM+MOBIL（全局特权 / 同观测 / Oracle 三档）。",
     ], accent=NAVY, body_pt=11.8)
-    add_card(s10, 6.78, 1.05, 6.10, 2.85, "4×H20-3e 集群高并发调度实绩", [
-        "• 硬件：4 × NVIDIA H20-3e (140 GB/卡) + 80 核 Intel Xeon + 800 GB RAM；",
-        "• 并发策略：单进程锁 1 CPU 线程，24 GPU Dreamer 槽位（6/卡）+ 48 CPU 无模型槽位并行混跑（LPT 长任务优先）；",
-        "• 实际总耗时：Phase 4（88 min）+ Phase 5+6 统一训练池 105 runs（634 min）+ Phase 6 497 项评测（84 min）= 13.44 小时；",
-        "• 完成率：201 / 201 训练任务、497 / 497 评测任务全部 0 失败完成。",
+    add_card(s10, 6.78, 1.05, 6.10, 2.85, "训练与评测方式", [
+        "• 每个学习方法训练 150k 真实交互步、5 个种子；PPO-Lag 与 RecurrentPPO-Lag 续训到 500k 作参考；",
+        "• 所有方法在同样的 100 个测试场景上评测（共 500 回合/方法）；",
+        "• 报告均值与 95% 置信区间，两两比较做多重比较校正。",
     ], accent=TEAL, body_pt=11.8)
     add_styled_table(
         s10, 0.45, 4.12, 12.43, 2.80,
-        ["实验编号", "实验内容与覆盖范围", "对应问题", "实跑规模"],
+        ["实验", "内容", "对应问题"],
         [
-            ["E1", "2×2 主对比（8 学习方法 + 3 规则基线）+ PPO-Lag / RecPPO-Lag 500k 渐近续跑", "RQ1、RQ2", "40 (150k) + 10 (500k)"],
-            ["E2", "5 种子线性风格探针（5 种表征 × 槽位驻留时长）+ 闭环行为指纹 + Oracle 缺口", "RQ3", "5 种子全量评测"],
-            ["E3 / E4", "6 组组件消融（150k）；想象时域 H ∈ {3, 5, 10, 15, 25} + 5 种子开环 vs CV", "归因、RQ4", "25 (E3) + 20 (E4)"],
-            ["E5 / E6 / E7", "激进比 0–90% / 噪声 / 突刹 OOD；护盾归因（含 KeepLane）；5k 专家预热 vs 纯 BC", "鲁棒、RQ5", "497 评测 + 10 (E7)"],
+            ["E1", "主对比：8 个学习方法 + 3 个规则基线；无模型约束方法续训到 500k", "RQ1、RQ2"],
+            ["E2", "线性风格探针、观察时长曲线、闭环换道行为", "RQ3"],
+            ["E3 / E4", "6 组组件消融；想象时域 H ∈ {3, 5, 10, 15, 25} 与开环误差", "各组件作用、RQ4"],
+            ["E5 / E6 / E7", "激进车比例 / 噪声 / 急刹等分布外测试；安全护盾归因；5k 专家预热 vs 纯模仿", "泛化、RQ5"],
         ],
-        col_widths=[1.6, 5.9, 2.1, 2.83], font_pt=11.2,
+        col_widths=[1.8, 8.3, 2.33], font_pt=11.6,
     )
 
-    # ==================== SLIDE 11: E1 MAIN 2x2 ====================
-    s11 = prs.slides.add_slide(blank); set_slide_bg(s11, WHITE)
-    add_header(s11, "世界模型 + 拉格朗日约束显著降撞 16.0 个百分点，且是唯一达标学习方法", "10 主实验 E1", 11, TOTAL)
+    # ==================== E1 MAIN ====================
+    s11 = new_slide("世界模型 + 约束：碰撞率显著降低 16.0 个百分点，且唯一满足安全预算", "主实验 E1")
     add_picture_fit(s11, os.path.join(FIG_DIR, "fig03_e1_main_2x2_v2.png"), 0.35, 0.96, 12.63, 4.05)
     add_styled_table(
         s11, 0.45, 5.06, 12.43, 1.96,
-        ["关键计划内两两比较（150k, N=5 种子）", "指标", "差值 [95% Bootstrap CI]", "p_raw", "p_holm", "统计结论"],
+        ["关键比较（150k 步，5 种子）", "指标", "差值 [95% CI]", "校正后 p", "结论"],
         [
-            ["Safe-Dreamer vs Dreamer (w/o Lag)", "自车全责碰撞率 / 回报", "-16.0% [-22.4, -9.0]%  /  +8.71", "0.0066 / 0.0036", "0.033 / 0.018", "统计显著 (*SIG*)"],
-            ["Safe-Dreamer vs RecurrentPPO-Lag", "训练累计碰撞 / 全责碰撞率", "-1,592 [-1,710, -1,463]  /  -26.2%", "<0.0001 / 0.0158", "<0.0001 / 0.063", "累计碰撞显著 (*SIG*)"],
-            ["PPO-Lag vs PPO / RecPPO-Lag vs RecPPO", "自车全责碰撞率", "+2.6% [-5.0, +10.0]%  /  -2.4%", "0.565 / 0.770", "1.000 / 1.000", "无模型约束无显著增益"],
+            ["本文 vs 无约束 Dreamer", "全责碰撞率 / 回报", "-16.0% [-22.4, -9.0]  /  +8.71", "0.033 / 0.018", "均显著"],
+            ["本文 vs RecurrentPPO-Lag", "训练累计碰撞 / 全责碰撞率", "-1,592 [-1,710, -1,463]  /  -26.2%", "<0.0001 / 0.063", "累计碰撞显著"],
+            ["PPO-Lag vs PPO；RecPPO-Lag vs RecPPO", "全责碰撞率", "+2.6% [-5.0, +10.0]  /  -2.4%", "1.000 / 1.000", "约束在无模型中无效"],
         ],
-        col_widths=[3.45, 2.25, 2.80, 1.35, 1.25, 1.33], highlight_rows={0}, font_pt=10.5,
+        col_widths=[3.65, 2.45, 3.25, 1.55, 1.53], highlight_rows={0}, font_pt=10.8,
     )
 
-    # ==================== SLIDE 12: E1 LEARNING CURVES & 500k ====================
-    s12 = prs.slides.add_slide(blank); set_slide_bg(s12, WHITE)
-    add_header(s12, "无模型基线续跑至 500k 步仍未追平 150k 本文方法，训练碰撞高 3.8–6.5 倍", "11 样本效率", 12, TOTAL)
+    # ==================== E1 CURVES ====================
+    s12 = new_slide("把试错搬进想象：无模型方法续训到 500k 步仍未追上，训练碰撞高 3.8–6.5 倍", "样本效率")
     add_picture_fit(s12, os.path.join(FIG_DIR, "fig04_e1_learning_curves_v2.png"), 0.35, 0.98, 12.63, 4.58)
-    add_card(s12, 0.45, 5.66, 4.00, 1.32, "早期收敛速度（50k 步）", [
-        "• Safe-Dreamer 在 50k 步已降至 12.7% 碰撞（回报 15.1），同期 RecPPO-Lag 为 28.7%。",
+    add_card(s12, 0.45, 5.66, 4.00, 1.32, "学得更快（50k 步）", [
+        "• 本文方法 50k 步时碰撞率已降到 12.7%（回报 15.1），同期 RecurrentPPO-Lag 为 28.7%。",
     ], accent=TEAL, body_pt=11.5)
-    add_card(s12, 4.68, 5.66, 4.00, 1.32, "500k 渐近续跑检验", [
-        "• PPO-Lag 500k (26.6%, 13.24) 与 RecPPO-Lag 500k (35.6%, 11.96) 均未追上 150k 本文方法。",
+    add_card(s12, 4.68, 5.66, 4.00, 1.32, "多给 3.3 倍数据也不够", [
+        "• PPO-Lag（26.6%，13.24）与 RecurrentPPO-Lag（35.6%，11.96）在 500k 步时仍未追上。",
     ], accent=BLUE, body_pt=11.5)
-    add_card(s12, 8.91, 5.66, 3.97, 1.32, "在线训练碰撞代价", [
-        "• 本文 150k 累计全责碰撞仅 1,049 次；无模型 500k 分别高达 3,972 与 6,831 次。",
+    add_card(s12, 8.91, 5.66, 3.97, 1.32, "学习过程本身更安全", [
+        "• 本文累计碰撞 1,049 次；无模型 500k 步分别为 3,972 与 6,831 次。",
     ], accent=RED, body_pt=11.5)
 
-    # ==================== SLIDE 13: E2 INTENT INFERENCE ====================
-    s13 = prs.slides.add_slide(blank); set_slide_bg(s13, WHITE)
-    add_header(s13, "闭环换道对保守/激进后车具选择性，但线性风格可分性不等于闭环安全", "12 意图推断 E2", 13, TOTAL)
+    # ==================== E2 ====================
+    s13 = new_slide("意图推断：隐状态中“能读出”风格，不等于策略“会用”风格", "意图推断 E2")
     add_picture_fit(s13, os.path.join(FIG_DIR, "fig05_e2_intent_inference_v2.png"), 0.35, 0.98, 12.63, 4.52)
-    add_card(s13, 0.45, 5.62, 6.10, 1.36, "探针与 Oracle 缺口（对 H3 的客观评估）", [
-        "• RSSM 探针（41.9%）仅温和高于单帧（40.1%）和随机 RSSM（37.9%），且不随观察时长单调上升；RecPPO-LSTM 探针更高（51.8%）但碰撞率 40.2%。",
-        "• Oracle 相对本文差值无显著差异（+1.50 回报，p_holm = 1.0）。",
+    add_card(s13, 0.45, 5.62, 6.10, 1.36, "探针结果（对 RQ3 的评估）", [
+        "• RSSM 探针 41.9%，只略高于单帧（40.1%）；RecPPO 的 LSTM 探针更高（51.8%），闭环碰撞率却高达 40.2%；",
+        "• Oracle 版本与本文方法无显著差异，RQ3 只部分成立。",
     ], accent=BLUE, body_pt=11.4)
-    add_card(s13, 6.78, 5.62, 6.10, 1.36, "行为指纹与机制归因", [
-        "• Safe-Dreamer 在保守后车前发起换道频率（3.7% / 6.2%）高于激进后车（2.7% / 3.2%），而 PPO-Lag 退化为 0.0% 换道；",
-        "• 综合表明：本文核心优势主要来自实体关系建模与潜在想象解耦规划。",
+    add_card(s13, 6.78, 5.62, 6.10, 1.36, "闭环行为", [
+        "• 本文策略在保守车前换道（3.7% / 6.2%）多于激进车前（2.7% / 3.2%），有一定选择性；",
+        "• PPO-Lag 几乎从不换道（0.0%），退化为被动跟车。",
     ], accent=TEAL, body_pt=11.4)
 
-    # ==================== SLIDE 14: E3 ABLATIONS ====================
-    s14 = prs.slides.add_slide(blank); set_slide_bg(s14, WHITE)
-    add_header(s14, "六个核心组件各司其职，PID 自适应避免固定乘子的过度保守陷阱", "13 组件消融 E3", 14, TOTAL)
+    # ==================== E3 ====================
+    s14 = new_slide("消融实验：每个组件都有用，固定 λ 会“过度安全”", "组件消融 E3")
     add_picture_fit(s14, os.path.join(FIG_DIR, "fig06_e3_ablations_v2.png"), 0.35, 0.98, 12.63, 4.55)
-    add_card(s14, 0.45, 5.64, 4.00, 1.34, "安全约束与代价学习", [
-        "• 去掉 Lag：碰撞 14.0% → 30.0%，回报跌 8.70；",
+    add_card(s14, 0.45, 5.64, 4.00, 1.34, "约束与代价学习", [
+        "• 去掉约束：碰撞 14.0% → 30.0%，回报下降 8.70；",
         "• 去掉加权 / 风险采样：碰撞升至 26.4% / 26.0%。",
     ], accent=RED, body_pt=11.4)
-    add_card(s14, 4.68, 5.64, 4.00, 1.34, "PID 自适应调节价值", [
-        "• 固定 λ=1.0 虽将碰撞压至 6.8%，但车速骤降至 16.0 m/s、回报跌至 12.53（过度保守）。",
+    add_card(s14, 4.68, 5.64, 4.00, 1.34, "PID 自适应的价值", [
+        "• 固定 λ = 1 碰撞仅 6.8%，但车速降到 16.0 m/s、回报 12.53：约束的目标是“预算内最高效”，不是越安全越好。",
     ], accent=BLUE, body_pt=11.4)
-    add_card(s14, 8.91, 5.64, 3.97, 1.34, "结构化多车表征", [
-        "• 换 MLP：回报跌 5.41、碰撞升至 22.2%；",
-        "• 去槽位跟踪：训练碰撞暴增 55%（1,628 次）。",
+    add_card(s14, 8.91, 5.64, 3.97, 1.34, "多车关系表征", [
+        "• 换成 MLP：回报降 5.41、碰撞升至 22.2%；",
+        "• 去掉槽位跟踪：训练碰撞增加 55%。",
     ], accent=TEAL, body_pt=11.4)
 
-    # ==================== SLIDE 15: E4 HORIZON & MODEL BIAS ====================
-    s15 = prs.slides.add_slide(blank); set_slide_bg(s15, WHITE)
-    add_header(s15, "残差世界模型开环第 2–25 步均优于恒速基线，但过长时域 H=25 仍因复合误差违约", "14 想象时域 E4", 15, TOTAL)
+    # ==================== E4 ====================
+    s15 = new_slide("想象时域：模型比恒速外推准，但想得太远会被模型误差“反噬”", "想象时域 E4")
     add_picture_fit(s15, os.path.join(FIG_DIR, "fig07_e4_horizon_and_openloop_v2.png"), 0.35, 0.98, 12.63, 4.55)
-    add_card(s15, 0.45, 5.64, 6.10, 1.34, "物理锚定残差世界模型精度（5 种子 × 200 序列）", [
-        "• 单步残差先验 RMSE = 0.236 m vs 恒速 CV 0.752 m（降幅 68.6%）vs 直接解码器 8.830 m；代价头 AUROC = 0.9778；",
-        "• 纯开环第 1 步 1.34 m 仍略高于 CV 0.84 m，第 2–25 步均低于 CV，但误差仍累积至 46.2 m。",
+    add_card(s15, 0.45, 5.64, 6.10, 1.34, "开环预测精度", [
+        "• 单步误差 0.236 m，比恒速外推（0.752 m）低 68.6%，代价头 AUROC 0.978；",
+        "• 但误差随步数累积：第 5 步约 5.4 m，第 25 步约 46.2 m。",
     ], accent=TEAL, body_pt=11.4)
-    add_card(s15, 6.78, 5.64, 6.10, 1.34, "闭环时域权衡（直接呼应课件第 39 / 48 页）", [
-        "• H=3 过于短视（回报 12.97）；H=5 达安全最优点（碰撞 9.8%、代价 0.0127）；",
-        "• H=25 虽表观回报最高（20.53），但策略钻长时域模型偏差空子，步代价 0.0586 > d=0.040 违约且方差剧增。",
+    add_card(s15, 6.78, 5.64, 6.10, 1.34, "闭环时域权衡", [
+        "• H = 3 太短视（回报 12.97）；H = 5 最安全（碰撞 9.8%）；",
+        "• H = 25 回报看似最高（20.53），实际代价 0.0586 超出预算：策略学会了利用模型的错误。",
     ], accent=RED, body_pt=11.4)
 
-    # ==================== SLIDE 16: E5 OOD ====================
-    s16 = prs.slides.add_slide(blank); set_slide_bg(s16, WHITE)
-    add_header(s16, "规则基线在观测噪声下崩塌至 72% 碰撞，循环世界模型滤波保持稳健", "15 OOD 泛化 E5", 16, TOTAL)
+    # ==================== E5 ====================
+    s16 = new_slide("分布外泛化：规则方法在强噪声下崩溃到 72%，带记忆的世界模型更稳", "分布外泛化 E5")
     add_picture_fit(s16, os.path.join(FIG_DIR, "fig08_e5_ood_continuous_v2.png"), 0.35, 0.98, 12.63, 4.55)
-    add_card(s16, 0.45, 5.64, 4.00, 1.34, "激进车比例连续扫描", [
-        "• 0%–80% 激进车下，本文方法始终为所有学习方法中全责碰撞率最低（11.2%–20.0%）。",
+    add_card(s16, 0.45, 5.64, 4.00, 1.34, "激进车越来越多", [
+        "• 0%–80% 范围内，本文方法始终是学习方法中碰撞率最低的（11.2%–20.0%）。",
     ], accent=TEAL, body_pt=11.4)
-    add_card(s16, 4.68, 5.64, 4.00, 1.34, "观测噪声关键反转点", [
-        "• 规则基线碰撞从 8% 飙升至 72%（回报 9.9）；本文 RSSM 滤波维持 45.2% 且回报 12.4 反超。",
+    add_card(s16, 4.68, 5.64, 4.00, 1.34, "传感器噪声：最有意思的反转", [
+        "• 规则基线碰撞 8% → 72%（回报 9.9）；本文依靠 RSSM 时序滤波维持 45.2%，回报 12.4 反超。",
     ], accent=RED, body_pt=11.4)
-    add_card(s16, 8.91, 5.64, 3.97, 1.34, "未见突刹车与极端密度", [
-        "• 8% 未见突刹下本文碰撞 18.8% 远低于 PPO-Lag (32.8%)；44 车极端拥堵超出零重训边界。",
+    add_card(s16, 8.91, 5.64, 3.97, 1.34, "未见过的急刹与拥堵", [
+        "• 8% 急刹下本文 18.8%，PPO-Lag 32.8%；44 辆车的极端拥堵下所有方法都失效。",
     ], accent=BLUE, body_pt=11.4)
 
-    # ==================== SLIDE 17: E6 SAFETY LAYERS ====================
-    s17 = prs.slides.add_slide(blank); set_slide_bg(s17, WHITE)
-    add_header(s17, "解析 TTC 护盾将本文碰撞压低至 3.0%，单模型想象拦截反而恶化安全", "16 安全层 E6", 17, TOTAL)
+    # ==================== E6 ====================
+    s17 = new_slide("安全层归因：规则护盾把碰撞率降到 3.0%，单模型“想象拦截”反而更危险", "安全层 E6")
     add_picture_fit(s17, os.path.join(FIG_DIR, "fig09_e6_safety_layers_v2.png"), 0.35, 0.98, 12.63, 4.55)
-    add_card(s17, 0.45, 5.64, 6.10, 1.34, "策略与解析护盾的互补归因", [
-        "• Safe-Dreamer + RuleTTC 将全责碰撞压至 3.0%（std）与 3.6%（aggr70），回报升至 18.37 / 22.08；",
-        "• 平凡 KeepLane + RuleTTC 仍高达 74%–91% 碰撞，证明护盾不能替代学习策略。",
+    add_card(s17, 0.45, 5.64, 6.10, 1.34, "学习策略 + 解析护盾互补", [
+        "• 本文 + TTC 护盾：碰撞 3.0%（标准）/ 3.6%（70% 激进车），回报 18.37 / 22.08；",
+        "• “一直保持车道 + 护盾”仍有 74% 碰撞：护盾只能兜底，替代不了好的策略。",
     ], accent=TEAL, body_pt=11.4)
-    add_card(s17, 6.78, 5.64, 6.10, 1.34, "重要负面发现：单模型想象拦截不可靠", [
-        "• 单模型 5 步想象拦截使碰撞率从 14.0% 升至 23.2%（40 车下 50.0% → 60.2%），因反事实动作预测失真；",
-        "• 且 RuleTTC 在本文干预率（33.1%）高于被动跟车的 PPO（13.8%），H5 第二条款被证伪。",
+    add_card(s17, 6.78, 5.64, 6.10, 1.34, "负面发现：单模型想象拦截不可靠", [
+        "• 碰撞率反而从 14.0% 升到 23.2%（高密车流 50.0% → 60.2%）；",
+        "• 单一模型没有“我不确定”的能力，没见过的情况下反事实预测会出错。",
     ], accent=RED, body_pt=11.4)
 
-    # ==================== SLIDE 18: E7 WARM-START (MAIN DECK) ====================
-    s18 = prs.slides.add_slide(blank); set_slide_bg(s18, WHITE)
-    add_header(s18, "同 150k 总预算下，5k 专家离线预热世界模型再将训练碰撞降低 14.7%", "17 专家预热 E7", 18, TOTAL)
+    # ==================== E7 ====================
+    s18 = new_slide("专家预热：少量示范 + 自主探索，比单纯模仿更有效", "专家预热 E7")
     add_picture_fit(s18, os.path.join(FIG_DIR, "fig10_e7_warmstart_v2.png"), 0.35, 0.98, 12.63, 4.52)
-    add_card(s18, 0.45, 5.64, 6.10, 1.34, "纯行为克隆的协变量偏移陷阱", [
-        "• 仅用 5k 专家轨迹训练的 Pure BC (5k) 测试全责碰撞率高达 56.0%（回报仅 10.81）；",
-        "• 原因：一旦出现轻微分布偏移即滑入专家未覆盖状态，缺少交互纠错能力。",
+    add_card(s18, 0.45, 5.64, 6.10, 1.34, "纯模仿学习的分布偏移", [
+        "• 只用 5k 步专家数据做行为克隆：碰撞率 56.0%，回报 10.81；",
+        "• 一旦偏离专家走过的状态，就没有纠错能力。",
     ], accent=RED, body_pt=11.4)
-    add_card(s18, 6.78, 5.64, 6.10, 1.34, "严格等预算（5k + 145k = 150k）热启动增益", [
-        "• 用同一批 5k 专家轨迹离线预热世界模型与策略后再在线微调 145k 步；",
-        "• 最终碰撞降至 12.4%、回报升至 17.21，训练期累计真实碰撞从 1,049 降至 895（-14.7%）。",
+    add_card(s18, 6.78, 5.64, 6.10, 1.34, "同样 150k 总预算下的预热（5k + 145k）", [
+        "• 用 5k 专家数据预热世界模型后再在线学习；",
+        "• 碰撞降到 12.4%、回报 17.21，训练累计碰撞 1,049 → 895（-14.7%）。",
     ], accent=TEAL, body_pt=11.4)
 
-    # ==================== SLIDE 19: SUCCESS & FAILURE CASE STUDIES (NEW) ====================
-    s19 = prs.slides.add_slide(blank); set_slide_bg(s19, WHITE)
-    add_header(s19, "微观轨迹剖析：成功超车避险 vs 连续变道时世界模型前瞻代价漏报", "18 案例剖析", 19, TOTAL)
+    # ==================== CASE STUDY ====================
+    s19 = new_slide("案例剖析：成功的“先让后超” vs 连续变道时的预测失误", "案例剖析")
     add_picture_fit(s19, os.path.join(FIG_DIR, "fig11_case_studies_v2.png"), 0.35, 0.96, 12.63, 4.58)
-    add_card(s19, 0.45, 5.64, 6.10, 1.34, "典型成功案例（Seed 1000010，上行 A1–A4）", [
-        "• 面对慢速保守车与邻道激进车交织，Safe-Dreamer 主动降速让行后抓准间隙安全完成 2 次变道（回报 27.1，零撞）；",
-        "• 同场景下 Dreamer w/o Lag（30.0 s）与 RecPPO-Lag（25.0 s）均追尾撞车。",
+    add_card(s19, 0.45, 5.64, 6.10, 1.34, "成功案例（种子 1000010，上行）", [
+        "• 前方慢车与邻道激进车交织：先减速让行，再抓住间隙完成 2 次超车（回报 27.1，零碰撞）；",
+        "• 同一场景下，无约束 Dreamer（30.0 s）与 RecPPO-Lag（25.0 s）都追尾了。",
     ], accent=TEAL, body_pt=11.3)
-    add_card(s19, 6.78, 5.64, 6.10, 1.34, "典型失败案例（Seed 1000080，下行 B1–B4）", [
-        "• t=20.0 s 连续第二次左变道：模型 1 步前瞻代价仅 0.003，实际 0.65（前一步对左变道预测还是 0.68）；",
-        "• 代价头对当前状态识别并无滞后（0.79 vs 0.65）；同种子叠加 RuleTTC 恰在该步否决变道，全程无撞（R=27.6）。",
+    add_card(s19, 6.78, 5.64, 6.10, 1.34, "失败案例（种子 1000080，下行）", [
+        "• 连续第二次左变道：模型预测代价 0.003，实际 0.65（前一步对左变道的预测还是 0.68）；",
+        "• 对当前状态的识别并不滞后（0.79 vs 0.65）；加 TTC 护盾后恰好否决这一步，全程无撞。",
     ], accent=RED, body_pt=11.3)
 
-    # ==================== SLIDE 20: EMBEDDED VIDEOS PART 1 ====================
-    s20 = prs.slides.add_slide(blank); set_slide_bg(s20, WHITE)
-    add_header(s20, "实录演示一：配对场景闭环对比与 15 步纯开环“想象 vs 现实”推演", "19 视频演示一", 20, TOTAL)
-    vid1 = os.path.join(VID_DIR, "demo_comparison_v2.mp4")
-    vid2 = os.path.join(VID_DIR, "imagination_vs_reality_v2.mp4")
-    p1_png = extract_poster(vid1, os.path.join(REP_DIR, "_poster_vid1.png"), frame_idx=18)
-    p2_png = extract_poster(vid2, os.path.join(REP_DIR, "_poster_vid2.png"), frame_idx=6)
+    # ==================== VIDEO SLIDES ====================
+    def video_pair(title, tag, left, right):
+        s = new_slide(title, tag)
+        for x0, (mp4, poster_idx, card_title, lines, accent) in zip((0.45, 6.83), (left, right)):
+            posters.append(add_video(s, os.path.join(VID_DIR, mp4), x0, 1.02, 6.05, 3.40, poster_idx))
+            add_card(s, x0, 4.58, 6.05, 2.38, card_title, lines + [f"• 文件：videos_v2/{mp4}"], accent=accent, body_pt=11.4)
+        return s
 
-    s20.shapes.add_movie(vid1, Inches(0.45), Inches(1.08), width=Inches(6.05), height=Inches(3.60), poster_frame_image=p1_png, mime_type="video/mp4")
-    add_card(s20, 0.45, 4.86, 6.05, 2.08, "视频 1：配对测试种子（Seed 1000010）三方同步对比", [
-        "• 上：Safe-Interactive Dreamer 识别风险并安全完成变道超车（全回合零撞）；",
-        "• 中 / 下：Dreamer (w/o Lag) 与 RecurrentPPO-Lag 在完全相同交通流中均发生追尾；",
-        "• 10 Hz 仿真逐帧渲染，20 fps 2 倍速播放（videos_v2/demo_comparison_v2.mp4）",
-    ], accent=TEAL, body_pt=11.6)
+    video_pair("演示一：同一场景三种方法对比，以及世界模型“想象 vs 现实”", "视频演示一",
+               ("demo_comparison_v2.mp4", 150, "三种方法同场景对比（种子 1000010，2 倍速）", [
+                   "• 上：本文方法先减速让行，再抓住间隙超车，全程零碰撞；",
+                   "• 中 / 下：无约束 Dreamer 与 RecurrentPPO-Lag 在同样的车流中都追尾了。",
+               ], TEAL),
+               ("imagination_vs_reality_v2.mp4", 40, "15 步纯开环想象 vs 现实（实时播放）", [
+                   "• 黄色框是世界模型想象的他车位置，绿色是真实位置，橙色叉是恒速外推；",
+                   "• 底部曲线：想象中的代价 vs 真实代价，越往后想象越不准。",
+               ], BLUE))
+    video_pair("演示二：失败案例与护盾反事实，以及模型如何“感知”风险", "视频演示二",
+               ("demo_failure_shield_v2.mp4", 205, "失败案例（种子 1000080，2 倍速）", [
+                   "• 上：无护盾时连续两次左变道，在 21.0 s 发生侧碰；",
+                   "• 下：加 TTC 护盾后在 20.0 s 否决第二次变道（黄框提示），全程无撞。",
+               ], RED),
+               ("demo_risk_awareness_v2.mp4", 60, "风险感知曲线（种子 1000012，2 倍速）", [
+                   "• 下方实时曲线：真实代价、代价头对当前状态的估计、对所选动作的 1 步前瞻预测；",
+                   "• 4.5–6.5 s 的危险时段中，模型的预测与真实风险同步升降。",
+               ], AMBER))
+    video_pair("演示三：强噪声下的鲁棒性，以及有模型 vs 无模型的约束学习", "视频演示三",
+               ("demo_noise_robustness_v2.mp4", 120, "强传感器噪声（σ = 0.06，目标丢失 15%）", [
+                   "• 上：本文方法依靠循环记忆滤波，安全跑满 30 s（回报 37.1）；",
+                   "• 下：同观测规则基线依赖精确输入，在 11.5 s 追尾。",
+               ], NAVY),
+               ("demo_vs_ppolag_v2.mp4", 150, "本文 vs PPO-Lag（种子 1000023）", [
+                   "• 上：本文方法主动寻找间隙超车，平均车速 22.1 m/s（回报 30.6）；",
+                   "• 下：PPO-Lag 全程不换道、低速跟车（15.9 m/s，回报 13.7）。",
+               ], BLUE))
+    video_pair("演示四：分布外车流中“学习策略 + 解析护盾”的分层安全", "视频演示四",
+               ("demo_ood_aggr70_shield_v2.mp4", 150, "70% 激进车（训练时为 40%，种子 1000018）", [
+                   "• 上：本文 + TTC 护盾平稳通过（护盾在必要时介入）；",
+                   "• 下：无约束 PPO 在密集的激进车群中发生碰撞。",
+               ], TEAL),
+               ("demo_dense_shield_v2.mp4", 150, "高密度车流（40 辆车，种子 1000007）", [
+                   "• 上：本文方法不加护盾，在 12.0 s 不安全切入；",
+                   "• 下：同一策略加 TTC 护盾后安全跑满 30 s（回报 36.5）。",
+               ], RED))
 
-    s20.shapes.add_movie(vid2, Inches(6.82), Inches(1.08), width=Inches(6.05), height=Inches(3.60), poster_frame_image=p2_png, mime_type="video/mp4")
-    add_card(s20, 6.82, 4.86, 6.05, 2.08, "视频 2：15 步纯开环“想象 vs 现实”（零 teacher forcing）", [
-        "• 黄色空心框（残差世界模型）紧贴绿色实车轨迹，明显优于橙色叉号（恒速 CV 基线）；",
-        "• 底部实时曲线同步对比纯开环预测安全代价与真实安全代价轨迹；",
-        "• 10 fps 实时播放（videos_v2/imagination_vs_reality_v2.mp4）",
-    ], accent=BLUE, body_pt=11.6)
-
-    # ==================== SLIDE 21: EMBEDDED VIDEOS PART 2 (NEW) ====================
-    s21 = prs.slides.add_slide(blank); set_slide_bg(s21, WHITE)
-    add_header(s21, "实录演示二：OOD 70% 激进交通下“约束世界模型 + 解析护盾”实战对比", "20 视频演示二", 21, TOTAL)
-    vid3 = os.path.join(VID_DIR, "demo_ood_aggr70_shield_v2.mp4")
-    p3_png = extract_poster(vid3, os.path.join(REP_DIR, "_poster_vid3.png"), frame_idx=16)
-
-    s21.shapes.add_movie(vid3, Inches(0.45), Inches(1.08), width=Inches(8.25), height=Inches(3.62), poster_frame_image=p3_png, mime_type="video/mp4")
-    add_card(s21, 8.92, 1.08, 3.96, 3.62, "高危 OOD 场景要点（Seed 1000018）", [
-        "• 环境偏移：周围激进车比例从训练的 30% 跃升至 70%（零重训直接测试）；",
-        "• 上栏（Safe-Dreamer + RuleTTC）：平稳避开高频阻挡车流，E6 统计全责碰撞仅 3.6%、回报 22.08；",
-        "• 下栏（无模型 PPO）：在密集激进车群中失去安全间隙缓冲，最终发生碰撞；",
-        "• 20 fps（2 倍速）；PDF 版不可播放，见 videos_v2/ 同名文件。",
-    ], accent=TEAL, body_pt=11.4)
-    add_styled_table(
-        s21, 0.45, 4.92, 12.43, 2.02,
-        ["交付视频文件（videos_v2/）", "分辨率与编码", "核心展示内容", "对应实验章节"],
-        [
-            ["demo_comparison_v2.mp4", "1232×726 · H.264 · 20 fps", "同测试种子 Seed 1000010：Safe-Dreamer vs Dreamer w/o Lag vs RecPPO-Lag", "E1 / 案例剖析"],
-            ["imagination_vs_reality_v2.mp4", "1254×726 · H.264 · 10 fps", "15 步零输入纯开环残差世界模型预测 vs 恒速 CV vs 真实轨迹 + 代价曲线", "Gate G3 / E4"],
-            ["demo_ood_aggr70_shield_v2.mp4", "1232×538 · H.264 · 20 fps", "70% 激进车 OOD 压力场景：Safe-Dreamer + RuleTTCShield vs PPO", "E5 / E6"],
-        ],
-        col_widths=[3.10, 2.25, 5.48, 1.60], highlight_rows={2}, font_pt=10.5,
-    )
-
-    # ==================== SLIDE 22: PERSONAL REFLECTION 1 (RL THEORY) (NEW) ====================
-    s22 = prs.slides.add_slide(blank); set_slide_bg(s22, WHITE)
-    add_header(s22, "个人学习思考一：从公式定理到实证现象的强化学习范式深化理解", "21 学习思考一", 22, TOTAL)
-    add_card(s22, 0.45, 1.05, 6.08, 2.82, "1. 离策略值函数在高风险稀疏惩罚下的脆弱性", [
-        "• DQN 虽有 -10.0 碰撞重罚，仍因 Q 值高估在 150k 步撞了 12,633 次（92.8%）；",
-        "• 亲手复现了课堂所讲“函数逼近 + 自举 + 离策略”死亡三角在安全关键任务中的破坏力，理解了为何自动驾驶高层决策更依赖 Actor-Critic 与模型规划。",
-    ], accent=RED, body_pt=11.8)
-    add_card(s22, 6.80, 1.05, 6.08, 2.82, "2. 标量奖励塑形 vs 潜空间解耦双 Critic 的本质差异", [
-        "• 原本直觉以为给 PPO/RecPPO 加上同预算 PID-Lag 也会降撞，但实测却无显著收益；",
-        "• 复盘发现：动态乘子 λ 叠加在标量奖励上会导致单一 V(s) 目标非平稳、策略塌缩为保守跟车；而解耦 V_R / V_C 分别逼近平稳目标，才实现了“安全与回报双赢”。",
+    # ==================== REFLECTION 1 ====================
+    s24 = new_slide("学习体会一：几个强化学习核心思想，在自己的数据里“活”了起来", "学习体会一")
+    add_card(s24, 0.45, 1.05, 6.08, 2.82, "1. 世界模型：把试错从现实搬进想象", [
+        "• 课上学 Dyna 时只觉得“先学模型再规划”很自然；做完 E1 才体会到它的分量：同样 150k 步，本文只撞了 1,049 次；",
+        "• 对安全关键的机器人，样本效率不只是速度问题，更是“学习过程本身是否安全”的问题。",
     ], accent=TEAL, body_pt=11.8)
-    add_card(s22, 0.45, 4.08, 6.08, 2.85, "3. 想象时域 H 的偏差-方差权衡（印证课件 W8）", [
-        "• 通过亲手扫出 H ∈ {3, 5, 10, 15, 25} 曲线，直观看到 H=3 短视、H=5 达安全拐点（9.8%）、H=25 虽表观回报最高（20.53）却违背代价预算（0.0586 > 0.040）；",
-        "• 策略会自动寻找并放大世界模型远期的系统性误差——这是 Model-Based RL 的根本张力。",
+    add_card(s24, 6.80, 1.05, 6.08, 2.82, "2. 安全应该是约束，而不是一个固定惩罚", [
+        "• 固定惩罚太小学不会避让，太大又过度保守（固定 λ = 1 正是如此）；",
+        "• λ 的 PID 调节本身就是一个以代价为被控量的反馈控制回路——强化学习内部也藏着经典控制。",
     ], accent=BLUE, body_pt=11.8)
-    add_card(s22, 6.80, 4.08, 6.08, 2.85, "4. 学习控制与经典解析控制的真实适用边界", [
-        "• 洁净环境下规则基线 IDM+MOBIL 依然强势（8% 撞，29.3 回报），但加观测噪声后骤崩至 72% 碰撞；",
-        "• 强化学习不是为了在理想仿真中“取代规则”，而是与循环滤波、解析护盾结合，在不确定感知退化下构筑更宽的鲁棒边界。",
-    ], accent=NAVY, body_pt=11.8)
-
-    # ==================== SLIDE 23: PERSONAL REFLECTION 2 (METHODOLOGY & ENGINEERING) (NEW) ====================
-    s23 = prs.slides.add_slide(blank); set_slide_bg(s23, WHITE)
-    add_header(s23, "个人学习思考二：从 v1 推倒重来、预登记门控与负面结果中收获科研方法论", "22 学习思考二", 23, TOTAL)
-    add_card(s23, 0.45, 1.05, 6.08, 2.82, "1. 敢于推翻 v1 的“虚假好结果”是最大转折点", [
-        "• v1 已有 25k 结果、报告和 PPT，但深挖发现激进车存在非物理自杀撞击且无公平无模型安全基线；",
-        "• 果断封存 archive_v1/、重构三阶段物理与责任归因——如果仿真底座不可信，算法指标再漂亮也只是空中楼阁。",
-    ], accent=TEAL, body_pt=11.8)
-    add_card(s23, 6.80, 1.05, 6.08, 2.82, "2. 前置硬门控与预登记制度救回了大量无效算力", [
-        "• Gate G3 首次仅用 10 分钟 30k 诊断就揪出直接解码器不敌恒速 CV 的致命量纲 bug（dx/100 平方 10⁻⁵）；",
-        "• 若未设门控直接上 4×H20 跑完 201 次训练，将白白浪费十余小时集群算力；先诊断、再冻结、后规模化是最具性价比的研究习惯。",
-    ], accent=BLUE, body_pt=11.8)
-    add_card(s23, 0.45, 4.08, 6.08, 2.85, "3. 正视并深挖负面结果，反而成就了更有深度的结论", [
-        "• 没有删掉或美化任何反预期数据：E6 单模型 ImagFilter 失效揭示了“无不确定性估计不可充当护盾”；",
-        "• E2 探针打破了“线性可分=闭环安全”的误解；严守 Holm 校正纪律绝不将 p_holm=0.063 夸大为“显著”。",
+    add_card(s24, 0.45, 4.08, 6.08, 2.85, "3. 为什么同样的约束在 PPO 上不起作用", [
+        "• 把奖励和代价揉成 r − λc，λ 一变，单一 Critic 的目标就跟着漂移；",
+        "• 把奖励价值和代价价值分开学，目标就平稳了：一个看似很小的结构选择，决定了算法能否稳定收敛。",
     ], accent=AMBER, body_pt=11.8)
-    add_card(s23, 6.80, 4.08, 6.08, 2.85, "4. 多卡算力工程与端到端质量闭环", [
-        "• 在 4×H20-3e 集群中通过锁定单进程 CPU 线程数 + 24 GPU/48 CPU 混跑 + LPT 调度，13.44 小时零失败跑完 201 训 + 497 评；",
-        "• Windows 渲染黑屏及时改写纯 Matplotlib 鸟瞰渲染器，建立“每张图、每帧视频人工复检”的交付标准。",
+    add_card(s24, 6.80, 4.08, 6.08, 2.85, "4. 想象时域与 n 步 TD 是同一种权衡", [
+        "• 想得太短，短视；想得太长，模型误差累积，策略会利用模型的错误（H = 25 超预算）；",
+        "• 这和课上 n 步 TD 的偏差-方差权衡如出一辙，只是“方差”换成了“模型误差”。",
     ], accent=NAVY, body_pt=11.8)
 
-    # ==================== SLIDE 24: LIMITATIONS & FUTURE WORK ====================
-    s24 = prs.slides.add_slide(blank); set_slide_bg(s24, WHITE)
-    add_header(s24, "客观正视洁净环境规则优势、仿真简化与统计功效等五项局限及改进路线", "23 局限与展望", 24, TOTAL)
+    # ==================== REFLECTION 2 ====================
+    s25 = new_slide("学习体会二：先验知识、表征与负面结果带给我的思考", "学习体会二")
+    add_card(s25, 0.45, 1.05, 6.08, 2.82, "1. 先确认问题本身定义对了", [
+        "• v1 中激进车会“自杀式撞击”，算法学到的“安全”其实是在适应一个有漏洞的环境；",
+        "• 强化学习会忠实地利用环境中的每一个漏洞，所以在怪罪算法之前，先检查环境与奖励。",
+    ], accent=RED, body_pt=11.8)
+    add_card(s25, 6.80, 1.05, 6.08, 2.82, "2. 先验知识的价值", [
+        "• 既然知道车辆大致匀速，就只让网络学偏离匀速的部分，误差降低了一个数量级；",
+        "• 规则基线在无噪声时依然最强：学习不是要取代人类知识，而是和它结合（学习策略 + 规则护盾）。",
+    ], accent=TEAL, body_pt=11.8)
+    add_card(s25, 0.45, 4.08, 6.08, 2.85, "3. “包含信息”不等于“利用信息”", [
+        "• LSTM 隐状态的风格探针准确率更高，闭环却更差；",
+        "• 无监督的重构目标不会自动产生人类期望的语义结构，想推断意图需要更有针对性的学习目标。",
+    ], accent=BLUE, body_pt=11.8)
+    add_card(s25, 6.80, 4.08, 6.08, 2.85, "4. 负面结果往往最有信息量", [
+        "• 单模型想象拦截反而更危险 → 说明了不确定性估计的重要性；",
+        "• 规则基线在无噪声时更强 → 引出了噪声实验中的反转。保留它们，结论反而更完整。",
+    ], accent=AMBER, body_pt=11.8)
+
+    # ==================== LIMITATIONS ====================
+    s26 = new_slide("局限与展望", "局限与展望")
     lims = [
-        ("1. 洁净环境仍逊于解析规则基线", "无噪声下 IDM+MOBIL（回报 29.29，碰撞 8.0%）仍高于所有端到端学习方法；未来可引入解析引导残差策略融合两者长处。", RED),
-        ("2. 2D 质点运动学与离散 3 类静态风格", "当前为 2D 运动学与 2 Hz 离散元动作，未建模连续转向控制、多车博弈及连续演化风格；后续可拓展至 CARLA / MetaDrive。", AMBER),
-        ("3. 5 种子下的统计功效边界", "对 RecPPO-Lag 全责碰撞率均值差 -26.2% 且差值 CI 不含 0，但 5 重 Holm 校正后 p_holm=0.063；扩至 10 种子可提高功效。", BLUE),
-        ("4. 无监督 RSSM 线性风格解耦有限", "E2 探针表明仅靠观测/代价重构难以自发形成高线性可分风格表征；后续可引入对比学习或辅助轨迹预测目标。", NAVY),
-        ("5. 单模型想象拦截缺少认知不确定性门控", "E6 证实单模型反事实推演恶化安全；后续可引入多头集成不确定性估计，高方差时自动回退至解析 TTC 护盾。", TEAL),
+        ("1. 无噪声时仍不如经典规则", "无噪声环境中 IDM+MOBIL（回报 29.29，碰撞 8.0%）仍优于所有学习方法；未来可尝试残差强化学习，在规则策略上学习修正量。", RED),
+        ("2. 仿真简化", "2D 运动学、2 Hz 离散动作，驾驶风格只有 3 类且固定；未来可扩展到连续控制与更真实的驾驶员模型。", AMBER),
+        ("3. 统计功效有限", "只有 5 个种子：本文与 RecurrentPPO-Lag 的碰撞率差 26.2 个百分点，校正后 p = 0.063 处于边界；增加种子可得到更确定的结论。", BLUE),
+        ("4. 意图表征不够清晰", "隐状态中的风格信息有限；可以引入对比学习或显式的意图推断目标。", NAVY),
+        ("5. 模型护盾缺少不确定性估计", "单模型拦截会失效；可用多个世界模型组成集成，根据预测分歧判断“不确定”，此时退回解析护盾。", TEAL),
     ]
     for i, (lt, lb, col) in enumerate(lims):
-        add_card(s24, 0.45, 1.05 + i * 1.18, 12.43, 1.06, lt, [lb], accent=col, body_pt=11.8)
+        add_card(s26, 0.45, 1.05 + i * 1.18, 12.43, 1.06, lt, [lb], accent=col, body_pt=11.8)
 
-    # ==================== SLIDE 25: ACADEMIC INTEGRITY & AI DISCLOSURE (NEW) ====================
-    s25 = prs.slides.add_slide(blank); set_slide_bg(s25, WHITE)
-    add_header(s25, "开源协议遵守、数据可复现性与 AI 辅助工具使用透明声明", "24 学术诚信声明", 25, TOTAL)
-    add_card(s25, 0.45, 1.08, 6.08, 5.82, "开源组件引用与复现承诺", [
-        "• 底层依赖全部基于公开 MIT/BSD 许可开源库：Gymnasium、highway-env、PyTorch 2.7、Stable-Baselines3、sb3-contrib、NumPy、SciPy、Matplotlib、ImageIO；",
-        "• 严格区分复用与自研：所有世界模型模块、Env v2 异质物理与责任归因、PID-Lagrangian 回调、评测分析与渲染脚本均独立实现于 src/ 与 scripts/；",
-        "• 全链路可追溯与防篡改：",
-        "  - 预登记文件：docs/preregistration.md（Git 提交 d4d85a2；正式代码 b192873）；",
-        "  - 三道门控与决策日志：docs/gates.md、docs/decisions.md；",
-        "  - 650 份原始训练/评测 JSON/JSONL 与 6 份 seed0 最终模型权重完整随项目留存；",
-        "  - v1 预实验原始成果完整归档于 archive_v1/，未做任何隐藏或事后删改。",
-    ], accent=NAVY, body_pt=11.8)
-    add_card(s25, 6.80, 1.08, 6.08, 5.82, "AI 辅助工具使用范围与人工核验声明（作业要求 §5）", [
-        "• 本项目在开发与撰写过程中，合理使用了 AI 编程助手（Antigravity / LLM）用于：",
-        "  1. 多卡集群任务并发调度脚本、Matplotlib 批量绘图与视频渲染模板的工程脚手架加速；",
-        "  2. 排查 PyTorch 残差量纲 bug、Windows 无头渲染黑屏等底层技术问题；",
-        "  3. 报告与汇报稿的文字润色、排版自动化与措辞自查。",
-        "• 本人全权负责并亲自核验了所有核心研究内容：",
-        "  - 选题动机、CMDP 形式化建模、v1→v2 批判复盘与 E1–E7 实验设计；",
-        "  - 4×H20 集群真实运行全部 201 次训练与 497 项评测，逐项核对 JSON 原始指标与统计检验结果，杜绝任何虚构数据或过度宣称。",
-    ], accent=TEAL, body_pt=11.8)
+    # ==================== INTEGRITY ====================
+    s27 = new_slide("开源引用、数据来源与 AI 辅助工具使用说明", "学术诚信")
+    add_card(s27, 0.45, 1.08, 6.08, 5.82, "开源组件与数据来源", [
+        "• 底层依赖为公开开源库：Gymnasium、highway-env、PyTorch、Stable-Baselines3、sb3-contrib、NumPy、SciPy、Matplotlib；",
+        "• 本项目自主实现：异质交互环境与责任归因、世界模型全部模块、PID-Lagrangian 包装、评测分析与视频渲染脚本（src/、scripts/）；",
+        "• 所有实验数据均来自真实运行，原始结果保存在 results_v2/；第一版实验完整保留在 archive_v1/。",
+    ], accent=NAVY, body_pt=12.4)
+    add_card(s27, 6.80, 1.08, 6.08, 5.82, "AI 辅助工具使用说明", [
+        "• 项目中使用了 AI 编程与写作助手（大语言模型），用于：",
+        "  1. 审视第一版实验的缺陷，完善第二版实验方案；",
+        "  2. 辅助编写环境、模型、统计与可视化脚本，协助排查代码错误；",
+        "  3. 报告与汇报稿的文字润色与排版。",
+        "• 选题、实验设计、结果核验与最终结论由本人主导并负责。",
+    ], accent=TEAL, body_pt=12.4)
 
-    # ==================== SLIDE 26: CONCLUSION & REFERENCES ====================
-    s26 = prs.slides.add_slide(blank); set_slide_bg(s26, WHITE)
-    add_header(s26, "总结：潜在世界模型解耦约束规划有效降低试错风险并揭示清晰工程边界", "25 总结与文献", 26, TOTAL)
-    add_card(s26, 0.45, 1.08, 6.25, 5.85, "四项核心结论", [
-        "1. 150k 步预算下，Safe-Interactive Dreamer 取得所有非 Oracle 学习方法中最高回报（16.76）、最低全责碰撞率（14.0%）与最低训练碰撞（1,049），是唯一满足代价预算 d=0.040 的学习方法；无模型基线续跑至 500k 步仍未追平。",
-        "2. 2×2 因子化实验证明 PID-Lagrangian 在世界模型解耦双 Critic 下显著降撞 16.0%（p_holm=0.033）且回报提升 +8.71（p_holm=0.018），而在无模型标量塑形下未能生效。",
-        "3. 物理锚定残差世界模型将单步预测误差压低至 0.236 m（较 CV 降 68.6%），但闭环安全最优点在 H=5（9.8%），H=25 因多步复合误差违背安全预算；案例剖析显示罕见连续变道下的前瞻代价预测仍可能漏报。",
-        "4. 噪声鲁棒性与安全层归因表明：学习世界模型在高噪声下反超脆弱的规则基线；工程落地需“约束世界模型策略 + 解析运动学护盾（3.0% 碰撞）”分层协同，切忌将单模型想象拦截视为安全保证。",
-    ], accent=TEAL, body_pt=11.8)
-    add_card(s26, 6.95, 1.08, 5.93, 5.85, "主要参考文献", [
-        "[1] Hafner et al. Mastering Diverse Domains through World Models (DreamerV3). arXiv:2301.04104, 2023.",
-        "[2] Huang et al. SafeDreamer: Safe Reinforcement Learning with World Models. ICLR 2024.",
-        "[3] Stooke, Achiam & Abbeel. Responsive Safety in RL by PID Lagrangian Methods. ICML 2020.",
-        "[4] Leurent & Mercat. Social Attention for Autonomous Decision-Making in Dense Traffic. NeurIPS ML4AD, 2019.",
-        "[5] Goodall & Belardinelli. Approximate Shielding of Atari Agents for Safe Exploration. AAMAS 2023.",
-        "[6] Schulman et al. Proximal Policy Optimization Algorithms. arXiv:1707.06347, 2017.",
-        "[7] Mnih et al. Human-level Control through Deep RL (DQN). Nature, 2015.",
-        "[8] Treiber et al. Congested Traffic States & IDM. Phys. Rev. E, 2000.",
-        "[9] Kesting et al. General Lane-Changing Model MOBIL. Transp. Res. Rec., 2007.",
-        "[10] Leurent. An Environment for Autonomous Driving Decision-Making (highway-env). GitHub, 2018.",
+    # ==================== CONCLUSION ====================
+    s28 = new_slide("总结：先想象再行动、把安全当约束，并清楚它的边界", "总结与文献")
+    add_card(s28, 0.45, 1.08, 6.25, 5.85, "三点结论", [
+        "1. 世界模型显著降低了学习过程中的真实风险：150k 步下回报最高（16.76）、碰撞率最低（14.0%）、训练碰撞最少（1,049），是唯一满足代价预算的学习方法；无模型方法续训到 500k 步仍未追上。",
+        "2. 约束的效果取决于价值函数结构：PID-Lagrangian 在双 Critic 的世界模型中显著降撞 16.0 个百分点，在单一价值函数的无模型方法中几乎无效。",
+        "3. 模型、时域与安全层需要协同：想象过长会被模型误差反噬（H = 5 最安全）；单一模型对罕见动作的预测仍会出错；可靠的安全来自“约束学习策略 + 解析护盾”（碰撞率 3.0%）。",
+    ], accent=TEAL, body_pt=12.0)
+    add_card(s28, 6.95, 1.08, 5.93, 5.85, "主要参考文献", [
+        "[1] Sutton & Barto. Reinforcement Learning: An Introduction (2nd ed.). 2018.",
+        "[2] Hafner et al. Mastering Diverse Domains through World Models (DreamerV3). 2023.",
+        "[3] Huang et al. SafeDreamer: Safe RL with World Models. ICLR 2024.",
+        "[4] Stooke, Achiam & Abbeel. Responsive Safety in RL by PID Lagrangian Methods. ICML 2020.",
+        "[5] Leurent & Mercat. Social Attention for Autonomous Decision-Making in Dense Traffic. 2019.",
+        "[6] Goodall & Belardinelli. Approximate Shielding of Atari Agents for Safe Exploration. AAMAS 2023.",
+        "[7] Schulman et al. Proximal Policy Optimization Algorithms. 2017.",
+        "[8] Treiber et al. Congested Traffic States (IDM). Phys. Rev. E, 2000.",
+        "[9] Kesting et al. General Lane-Changing Model MOBIL. 2007.",
     ], accent=NAVY, body_pt=10.6)
 
-    # ==================== SLIDE 27 (BACKUP): PHASE 4 TUNING & COMPLETE E1 TABLE ====================
-    s27 = prs.slides.add_slide(blank); set_slide_bg(s27, WHITE)
-    add_header(s27, "【答辩备用页】Phase 4 公平调参最优配置（96 runs）与 E1 完整数值表", "备用页 · 调参", 27, TOTAL)
-    add_styled_table(
-        s27, 0.45, 1.05, 12.43, 2.35,
-        ["代表方法（12 配置 × 2 种子 × 60k）", "选中配置", "达标配置数", "验证集回报 / 全责碰撞", "选中核心超参数摘要"],
-        [
-            ["Safe-Interactive Dreamer", "cfg06", "3 / 12", "17.70  /  16.0%", "wm_lr=1.5e-4, actor_lr=5e-5, critic_lr=2e-4, cost_w=5.0, kp=0.45, ki=0.006, lam_max=2.5"],
-            ["PPO-Lag (对称传给 PPO)", "cfg11", "3 / 12", "16.26  /  15.0%", "lr=1.82e-4, n_steps=512, bs=128, ent=2.75e-3, kp=0.35, ki=0.06, lam_max=5.0"],
-            ["RecurrentPPO-Lag (传给 RecPPO)", "cfg01", "1 / 12", "15.11  /  14.0%", "lr=1.66e-4, n_steps=1024, bs=64, lstm=256, ent=3.93e-3, kp=0.20, ki=0.06, lam_max=12.0"],
-            ["DQN", "cfg00", "0 / 12", "4.36  /  84.0%", "lr=1e-4, buffer=80k, bs=128, target_upd=1000, train_freq=4"],
-        ],
-        col_widths=[2.90, 0.95, 1.05, 1.95, 5.58], highlight_rows={0}, font_pt=10.5,
-    )
-    add_styled_table(
-        s27, 0.45, 3.60, 12.43, 3.35,
-        ["E1 完整方法列表（500 配对测试回合）", "回报 Mean [95% CI]", "IQM", "车速 (m/s)", "全责碰撞率 [95% CI]", "步代价", "训练碰撞"],
-        [
-            ["IDM+MOBIL (Same-Obs 规则)", "29.29 (确定性)", "—", "22.77", "8.0%", "0.0196", "—"],
-            ["Safe-Interactive Dreamer (150k)", "16.76 [14.23, 19.93]", "15.88", "18.36", "14.0% [11.0, 16.8]%", "0.0333", "1,049"],
-            ["Safe-Dreamer Oracle (150k)", "18.26 [16.86, 19.75]", "18.09", "19.13", "13.4% [9.0, 20.4]%", "0.0463", "1,037"],
-            ["Dreamer w/o Lag (150k)", "8.06 [5.79, 10.02]", "8.51", "17.10", "30.0% [24.2, 35.8]%", "0.0922", "1,502"],
-            ["PPO / PPO-Lag (150k)", "13.86 / 13.65", "13.87 / 13.55", "18.25 / 18.64", "26.2% / 28.8%", "0.053 / 0.061", "1,573 / 1,599"],
-            ["PPO-Lag / RecPPO-Lag (500k)", "13.24 / 11.96", "13.02 / 12.20", "18.14 / 18.80", "26.6% / 35.6%", "0.051 / 0.100", "3,972 / 6,831"],
-            ["RecPPO / RecPPO-Lag (150k)", "12.73 / 12.54", "13.20 / 12.69", "19.61 / 19.43", "42.6% / 40.2%", "0.088 / 0.085", "2,581 / 2,641"],
-            ["DQN (150k)", "1.31 [-0.80, 4.06]", "0.50", "26.07", "92.8% [88.6, 96.0]%", "0.3011", "12,633"],
-        ],
-        col_widths=[3.15, 2.30, 1.35, 1.30, 2.05, 1.15, 1.13], highlight_rows={1}, font_pt=10.2,
-    )
-
+    assert PAGE[0] == TOTAL, f"TOTAL={TOTAL} but built {PAGE[0]} slides"
     out_pptx = os.path.join(REP_DIR, "作业三_PPT_2452628_倪绍鑫.pptx")
     prs.save(out_pptx)
-
-    # Clean up temporary poster PNGs immediately after embedding
-    for p_tmp in [p1_png, p2_png, p3_png]:
+    for p_tmp in posters:
         if os.path.exists(p_tmp):
             os.remove(p_tmp)
-
-    # Built-in wording audit across all slide texts
-    all_text = []
-    for si, sl in enumerate(prs.slides, 1):
-        for sh in sl.shapes:
-            if sh.has_text_frame:
-                all_text.append((si, sh.text_frame.text))
-            if sh.has_table:
-                for row in sh.table.rows:
-                    for c in row.cells:
-                        all_text.append((si, c.text))
-    forb = ["无可辩驳", "断崖式", "全面超越", "黄金", "深刻", "诚实", "P0", "P1", "P2"]
-    hits = []
-    for w in forb:
-        for si, t in all_text:
-            if re.search(rf"\b{w}\b" if w.startswith("P") else re.escape(w), t):
-                hits.append((w, si, t[:70]))
-    print(f"Saved 27-slide PPT v2: {out_pptx} | Forbidden hits: {len(hits)}", flush=True)
-    for h in hits:
-        print("  HIT:", h)
+    print(f"Saved {TOTAL}-slide PPT: {out_pptx}", flush=True)
 
 
 if __name__ == "__main__":

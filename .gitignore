@@ -13,9 +13,12 @@ Thumbs.db
 .vscode/
 .idea/
 
-# Local Canvas packaging mirror & course handout (not needed in public repo)
+# Local Canvas packaging mirror, zip & course handout (not needed in public repo)
 交付_Canvas/
+交付压缩包-*.zip
 机器人智能控制_作业3_强化学习项目实践.docx
+report_v2/_math/
+report_v2/_math_ppt/
 
 # Large v1 pre-experiment archive (~227 MB kept locally) & raw logs
 archive_v1/

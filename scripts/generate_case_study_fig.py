@@ -43,7 +43,10 @@ from src.env.rule_agents import RuleTTCShield
 from src.world_model.rssm import RSSMState
 from src.world_model.safe_dreamer import SafeInteractiveDreamerV2
 
-plt.rcParams["font.sans-serif"] = ["DejaVu Sans", "SimHei"]
+plt.rcParams["font.sans-serif"] = ["Microsoft YaHei", "DejaVu Sans", "SimHei"]
+plt.rcParams["mathtext.fontset"] = "dejavusans"
+ACT_CN = {"L-LC": "左变道", "IDLE": "保持", "R-LC": "右变道", "FAST": "加速", "SLOW": "减速"}
+REASON_CN = {"unsafe_cut_in": "不安全切入", "rear_end_front": "追尾前车", "rear_ended_other_fault": "被追尾"}
 plt.rcParams["axes.unicode_minus"] = False
 
 STYLE_COLORS = {"conservative": "#43A047", "normal": "#1E88E5", "aggressive": "#E53935"}
@@ -225,7 +228,7 @@ def main():
     gs = fig.add_gridspec(2, 4, width_ratios=[1.15, 1.15, 1.15, 1.35], hspace=0.45, wspace=0.22, left=0.03, right=0.97, top=0.90, bottom=0.08)
 
     fig.suptitle(
-        "Typical Success vs Failure Case Studies (Test Seeds, Final Checkpoints | Cyan=Ego, Red=Aggr, Blue=Norm, Green=Cons)",
+        "典型成功案例与失败案例（青色 = 自车，红 = 激进车，蓝 = 普通车，绿 = 保守车）",
         fontsize=13.2, fontweight="bold", color="#0F2942", y=0.97,
     )
 
@@ -236,47 +239,47 @@ def main():
         ax = fig.add_subplot(gs[0, col_i])
         _draw_bev(
             ax, suc_sd["snaps"][idx],
-            f"A{col_i+1}. SUCCESS (Seed 1000010, t={suc_sd['t'][idx]:.1f}s)\nAct={suc_sd['acts'][idx]} | v={suc_sd['v'][idx]:.1f} m/s | c={suc_sd['true_c'][idx]:.2f}",
+            f"A{col_i+1}. 成功案例（种子 1000010，t = {suc_sd['t'][idx]:.1f} s）\n动作：{ACT_CN.get(suc_sd['acts'][idx], suc_sd['acts'][idx])} | v = {suc_sd['v'][idx]:.1f} m/s | 代价 {suc_sd['true_c'][idx]:.2f}",
             border_col="#009E73",
         )
 
     ax_s = fig.add_subplot(gs[0, 3])
-    ax_s.plot(suc_sd["t"], suc_sd["v"], "-o", ms=2.5, lw=2.2, color="#009E73", label=f"Safe-Dreamer (SAFE, R={suc_sd['ret']:.1f})")
-    ax_s.plot(suc_wo["t"], suc_wo["v"], "--s", ms=2.5, lw=1.9, color="#E69F00", label=f"Dreamer w/o Lag (CRASH @{suc_wo['t'][-1]:.1f}s)")
-    ax_s.plot(suc_rp["t"], suc_rp["v"], ":^", ms=2.5, lw=1.9, color="#CC79A7", label=f"RecPPO-Lag (CRASH @{suc_rp['t'][-1]:.1f}s)")
+    ax_s.plot(suc_sd["t"], suc_sd["v"], "-o", ms=2.5, lw=2.2, color="#009E73", label=f"Safe-Dreamer（安全通过，回报 {suc_sd['ret']:.1f}）")
+    ax_s.plot(suc_wo["t"], suc_wo["v"], "--s", ms=2.5, lw=1.9, color="#E69F00", label=f"无约束 Dreamer（{suc_wo['t'][-1]:.1f} s 碰撞）")
+    ax_s.plot(suc_rp["t"], suc_rp["v"], ":^", ms=2.5, lw=1.9, color="#CC79A7", label=f"RecPPO-Lag（{suc_rp['t'][-1]:.1f} s 碰撞）")
     ax_s.scatter([suc_wo["t"][-1]], [suc_wo["v"][-1]], marker="X", s=90, color="#D55E00", zorder=5)
     ax_s.scatter([suc_rp["t"][-1]], [suc_rp["v"][-1]], marker="X", s=90, color="#882255", zorder=5)
-    ax_s.set_xlabel("Time (s)", fontsize=10, fontweight="bold")
-    ax_s.set_ylabel("Ego Speed (m/s)", fontsize=10, fontweight="bold")
-    ax_s.set_title("A4. Paired Speed Trajectories", fontsize=10.2, fontweight="bold", color="#0F2942")
+    ax_s.set_xlabel("时间（s）", fontsize=10, fontweight="bold")
+    ax_s.set_ylabel("自车车速（m/s）", fontsize=10, fontweight="bold")
+    ax_s.set_title("A4. 同一场景下三种方法的车速", fontsize=10.2, fontweight="bold", color="#0F2942")
     ax_s.grid(True, alpha=0.25); ax_s.legend(fontsize=8.0, loc="lower right")
     ax_s.spines["top"].set_visible(False); ax_s.spines["right"].set_visible(False)
 
     # --- ROW 2: FAILURE CASE (Safe-Dreamer Ego-Fault Crash) ---
     n_f = len(fail_sd["snaps"])
     f_idxs = [max(0, n_f - 4), max(0, n_f - 2), n_f - 1]
-    f_tags = ["1st L-LC (-1.5s)", "2nd L-LC (-0.5s)", f"CRASH ({fail_sd['reason']})"]
+    f_tags = ["第 1 次左变道（碰撞前 1.5 s）", "第 2 次左变道（碰撞前 0.5 s）", f"碰撞（{REASON_CN.get(fail_sd['reason'], fail_sd['reason'])}）"]
     for col_i, (idx, ftag) in enumerate(zip(f_idxs, f_tags)):
         ax = fig.add_subplot(gs[1, col_i])
         _draw_bev(
             ax, fail_sd["snaps"][idx],
-            f"B{col_i+1}. {ftag} (Seed {fail_sd['seed']})\nAct={fail_sd['acts'][idx]} | v={fail_sd['v'][idx]:.1f} m/s | c={fail_sd['true_c'][idx]:.2f}",
+            f"B{col_i+1}. {ftag}\n动作：{ACT_CN.get(fail_sd['acts'][idx], fail_sd['acts'][idx])} | v = {fail_sd['v'][idx]:.1f} m/s | 代价 {fail_sd['true_c'][idx]:.2f}",
             border_col="#D55E00" if col_i == 2 else "#E69F00",
         )
 
     ax_f = fig.add_subplot(gs[1, 3])
-    ax_f.plot(fail_sd["t"], fail_sd["true_c"], "-o", ms=3.5, lw=2.2, color="#D55E00", label="True cost c(s_t+1)")
-    ax_f.plot(fail_sd["t"], fail_sd["ahead_c"], "--s", ms=3.5, lw=2.0, color="#0072B2", label="WM 1-step-ahead forecast (chosen a_t)")
-    ax_f.plot(fail_sd["state_t"], fail_sd["state_est"], ":", marker="^", ms=3.0, lw=1.4, color="#56B4E9", label="Cost head on current state (aligned)")
-    ax_f.plot(fail_sh["t"], fail_sh["true_c"], "-", lw=1.4, color="#009E73", alpha=0.85, label=f"True cost w/ RuleTTC (no crash, R={fail_sh['ret']:.1f})")
-    ax_f.axhline(0.04, color="#999999", ls=":", lw=1.2, label="Budget d = 0.040")
+    ax_f.plot(fail_sd["t"], fail_sd["true_c"], "-o", ms=3.5, lw=2.2, color="#D55E00", label="真实代价")
+    ax_f.plot(fail_sd["t"], fail_sd["ahead_c"], "--s", ms=3.5, lw=2.0, color="#0072B2", label="世界模型对所选动作的 1 步前瞻预测")
+    ax_f.plot(fail_sd["state_t"], fail_sd["state_est"], ":", marker="^", ms=3.0, lw=1.4, color="#56B4E9", label="代价头对当前状态的估计")
+    ax_f.plot(fail_sh["t"], fail_sh["true_c"], "-", lw=1.4, color="#009E73", alpha=0.85, label=f"加 TTC 护盾后的真实代价（无碰撞，回报 {fail_sh['ret']:.1f}）")
+    ax_f.axhline(0.04, color="#999999", ls=":", lw=1.2, label="安全预算 d = 0.040")
     tk, ck, pk = fail_sd["t"][k], fail_sd["true_c"][k], fail_sd["ahead_c"][k]
-    ax_f.annotate(f"2nd L-LC: forecast {pk:.3f}\nvs true {ck:.2f}", xy=(tk, pk), xytext=(tk - 5.6, 0.40), fontsize=8.4,
+    ax_f.annotate(f"第 2 次左变道：预测 {pk:.3f}\n实际 {ck:.2f}", xy=(tk, pk), xytext=(tk - 5.6, 0.40), fontsize=8.4,
                   fontweight="bold", color="#0072B2", arrowprops=dict(arrowstyle="->", color="#0072B2", lw=1.1))
     ax_f.set_xlim(max(0.0, fail_sd["t"][-1] - 8.0), fail_sd["t"][-1] + 0.5)
-    ax_f.set_xlabel("Time (s)", fontsize=10, fontweight="bold")
-    ax_f.set_ylabel("Safety Cost [0, 1]", fontsize=10, fontweight="bold")
-    ax_f.set_title(f"B4. Time-Aligned Cost Diagnosis (Seed {fail_sd['seed']})", fontsize=10.2, fontweight="bold", color="#0F2942")
+    ax_f.set_xlabel("时间（s）", fontsize=10, fontweight="bold")
+    ax_f.set_ylabel("安全代价 [0, 1]", fontsize=10, fontweight="bold")
+    ax_f.set_title(f"B4. 失败案例（种子 {fail_sd['seed']}）：预测与真实代价对比", fontsize=10.2, fontweight="bold", color="#0F2942")
     ax_f.set_ylim(-0.05, 1.62); ax_f.set_yticks([0, 0.2, 0.4, 0.6, 0.8, 1.0]); ax_f.grid(True, alpha=0.25); ax_f.legend(fontsize=7.0, loc="upper left", framealpha=0.95)
     ax_f.spines["top"].set_visible(False); ax_f.spines["right"].set_visible(False)
 

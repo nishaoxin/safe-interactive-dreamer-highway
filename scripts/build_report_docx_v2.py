@@ -167,6 +167,90 @@ def _clean_latex_math(s: str) -> str:
     return s.replace("$", "").strip()
 
 
+MATH_DIR = os.path.join(REP_DIR, "_math")
+
+
+def render_display_math(latex: str) -> tuple[str, float]:
+    """Render a display formula with matplotlib mathtext (Computer Modern) -> (png path, width in inches)."""
+    import hashlib
+    import matplotlib
+    matplotlib.use("Agg")
+    import matplotlib.pyplot as plt
+    from PIL import Image
+
+    os.makedirs(MATH_DIR, exist_ok=True)
+    plt.rcParams["mathtext.fontset"] = "cm"
+    dpi = 300
+    path = os.path.join(MATH_DIR, hashlib.md5(latex.encode("utf-8")).hexdigest()[:12] + ".png")
+    fig = plt.figure(figsize=(0.01, 0.01))
+    fig.text(0, 0, f"${latex}$", fontsize=12.5, color="#1A2B4A")
+    fig.savefig(path, dpi=dpi, bbox_inches="tight", pad_inches=0.03, transparent=False, facecolor="white")
+    plt.close(fig)
+    w_px = Image.open(path).size[0]
+    return path, w_px / dpi
+
+
+def _math_runs(s: str) -> list[tuple[str, str]]:
+    """Inline LaTeX -> [(text, 'base' | 'sub' | 'sup')] so subscripts/superscripts become real Word sub/superscripts."""
+    for pat, rep in [
+        (r"\\left", ""), (r"\\right", ""),
+        (r"\\mathcal\{([^}]*)\}", r"\1"), (r"\\mathbb\{R\}", "ℝ"), (r"\\mathbb\{E\}", "𝔼"), (r"\\mathbb\{I\}", "𝕀"),
+        (r"\\text\{([^}]*)\}", r"\1"), (r"\\mathrm\{([^}]*)\}", r"\1"),
+        (r"\\hat\{([^}]*)\}", "\\1\u0302"), (r"\\bar\{([^}]*)\}", "\\1\u0304"),
+    ]:
+        s = re.sub(pat, rep, s)
+    for _ in range(4):
+        s_new = re.sub(r"\\d?frac\{([^{}]+)\}\{([^{}]+)\}", r"(\1)/(\2)", s)
+        if s_new == s:
+            break
+        s = s_new
+    for pat, rep in [
+        (r"\\sum", "∑"), (r"\\max", "max"), (r"\\min", "min"), (r"\\leftarrow", "←"),
+        (r"\\lambda", "λ"), (r"\\gamma", "γ"), (r"\\sigma", "σ"), (r"\\alpha", "α"), (r"\\beta", "β"), (r"\\tau", "τ"),
+        (r"\\psi", "ψ"), (r"\\Delta", "Δ"), (r"\\pi", "π"), (r"\\theta", "θ"), (r"\\phi", "φ"),
+        (r"\\approx", "≈"), (r"\\times", "×"), (r"\\cdot", "·"), (r"\\pm", "±"), (r"\\sim", "~"), (r"\\mid", "|"),
+        (r"\\in(?![a-zA-Z])", "∈"), (r"\\leq?(?![a-zA-Z])", "≤"), (r"\\geq?(?![a-zA-Z])", "≥"), (r"\\to(?![a-zA-Z])", "→"),
+        (r"\\[,;!]", " "), (r"\\q?quad", " "), (r"\\%", "%"), (r"\\\{", "{"), (r"\\\}", "}"),
+    ]:
+        s = re.sub(pat, rep, s)
+    s = s.replace("\\", "")
+    runs: list[tuple[str, str]] = []
+    buf, i = "", 0
+    while i < len(s):
+        ch = s[i]
+        if ch in "_^" and i + 1 < len(s):
+            if buf:
+                runs.append((buf, "base")); buf = ""
+            mode = "sub" if ch == "_" else "sup"
+            if s[i + 1] == "{":
+                depth, j = 1, i + 2
+                while j < len(s) and depth:
+                    depth += {"{": 1, "}": -1}.get(s[j], 0)
+                    j += 1
+                runs.append((s[i + 2 : j - 1].replace("{", "").replace("}", "").replace("_", "").replace("^", ""), mode))
+                i = j
+            else:
+                runs.append((s[i + 1], mode))
+                i += 2
+            continue
+        if ch not in "{}":
+            buf += ch
+        i += 1
+    if buf:
+        runs.append((buf, "base"))
+    return runs
+
+
+def add_math_inline(p, latex: str, size_pt: float, color, bold=False):
+    for txt, mode in _math_runs(latex):
+        r = p.add_run(txt)
+        set_run_font(r, "SimSun", "Cambria Math", size_pt, italic=False, bold=bold, color=color)
+        if mode == "sub":
+            r.font.subscript = True
+        elif mode == "sup":
+            r.font.superscript = True
+
+
 def add_inline_formatted(p, text: str, size_pt=10.5, base_color=DARK_RGB, cn_font="SimSun", en_font="Calibri", force_bold=False):
     """Parse **bold**, *italic*, `code`, and $math$ inline cleanly."""
     token_re = re.compile(r"(\*\*[^*]+\*\*|`[^`]+`|\$[^$]+\$|\*[^*]+\*)")
@@ -183,8 +267,7 @@ def add_inline_formatted(p, text: str, size_pt=10.5, base_color=DARK_RGB, cn_fon
             r = p.add_run(tok[1:-1])
             set_run_font(r, "Microsoft YaHei", "Consolas", max(9.0, size_pt - 0.8), bold=force_bold, color=RGBColor(15, 76, 117))
         elif tok.startswith("$") and tok.endswith("$"):
-            r = p.add_run(_clean_latex_math(tok[1:-1]))
-            set_run_font(r, cn_font, "Cambria Math", size_pt, italic=True, bold=force_bold, color=base_color)
+            add_math_inline(p, tok[1:-1], size_pt, base_color, bold=force_bold)
         elif tok.startswith("*") and tok.endswith("*"):
             r = p.add_run(_clean_latex_math(tok[1:-1]))
             set_run_font(r, cn_font, en_font, size_pt, italic=True, bold=force_bold, color=base_color)
@@ -238,16 +321,14 @@ def add_cover_page(doc: Document):
     p_sp2.paragraph_format.space_before = Pt(24)
 
     # Student & Project Info Table
-    tbl = doc.add_table(rows=6, cols=2)
-    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     info_rows = [
         ("课程名称", "机器人智能控制（篇章三 · 强化学习个人作业 3）"),
         ("姓　　名", "倪绍鑫"),
         ("学　　号", "2452628"),
-        ("研究版本", "v2（正式实验代码冻结于服务器端 Git 提交 b192873，完整归档 v1 预实验）"),
-        ("实验规模", "4 × NVIDIA H20-3e 集群 · 201 次完整训练 + 497 项并行评测（0 失败）"),
         ("提交日期", "2026 年 12 月"),
     ]
+    tbl = doc.add_table(rows=len(info_rows), cols=2)
+    tbl.alignment = WD_TABLE_ALIGNMENT.CENTER
     for i, (k, v) in enumerate(info_rows):
         c0, c1 = tbl.rows[i].cells
         c0.width = Cm(4.2); c1.width = Cm(11.5)
@@ -398,7 +479,8 @@ def build_docx():
             p = doc.add_paragraph()
             p.alignment = WD_ALIGN_PARAGRAPH.CENTER
             p.paragraph_format.space_before = Pt(4); p.paragraph_format.space_after = Pt(6)
-            add_inline_formatted(p, stripped[1:-1], size_pt=10.5, base_color=NAVY_RGB)
+            png, w_in = render_display_math(stripped[2:-2].strip())
+            p.add_run().add_picture(png, width=Inches(min(w_in, 6.2)))
             i += 1
             continue
 

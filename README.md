@@ -7,18 +7,18 @@
 
 ## 一、Canvas 最终交付清单（对照作业要求“项目报告 + 汇报 PPT + 代码/配置与演示视频”）
 
-> **直接提交的文件统一放在 [`交付_Canvas/`](交付_Canvas/)**：报告 PDF、PPT（PPTX + PDF）、`演示视频/`（3 段 MP4）、`作业三_代码_2452628_倪绍鑫.zip`（`src/`、`scripts/`、`docs/`、依赖与本 README）以及 `交付说明.md`。该目录由 `python scripts/package_deliverables.py` 从下表各源文件复制生成，重新生成报告 / PPT / 视频后需再运行一次。
+> **直接提交的文件统一放在 [`交付_Canvas/`](交付_Canvas/)**：报告 PDF、PPT（PPTX + PDF）、`演示视频/`（8 段 MP4）、`作业三_代码_2452628_倪绍鑫.zip`（`src/`、`scripts/`、`docs/`、依赖与本 README）以及 `交付说明.md`。该目录由 `python scripts/package_deliverables.py` 从下表各源文件复制生成，重新生成报告 / PPT / 视频后需再运行一次。
 
 | 类别 | 路径 | 说明 |
 |---|---|---|
-| **研究报告（PDF 终稿）** | [report_v2/作业三_报告_2452628_倪绍鑫.pdf](report_v2/作业三_报告_2452628_倪绍鑫.pdf) | **28 页**（2.60 MB），封面已填姓名、学号；含 11 章全文、CMDP 形式化建模、Algorithm 1 伪代码、2.80M 参数表、开源与自研边界表、E1–E7 统计检验、成功/失败案例剖析、个人学习思考、学术诚信与 AI 工具使用说明，以及正文引用的 12 张图 |
+| **研究报告（PDF 终稿）** | [report_v2/作业三_报告_2452628_倪绍鑫.pdf](report_v2/作业三_报告_2452628_倪绍鑫.pdf) | **21 页**（2.4 MB），封面已填姓名、学号；含 11 章全文、约束 POMDP 建模、算法流程、参数表、开源与自研边界表、E1–E7 结果与统计检验、成功/失败案例剖析、个人学习体会、学术诚信与 AI 工具使用说明，以及正文引用的 12 张中文图（公式以图片形式排版） |
 | **研究报告（Word 可编辑版）** | [report_v2/作业三_报告_2452628_倪绍鑫.docx](report_v2/作业三_报告_2452628_倪绍鑫.docx) | 与 PDF 同源的 Word 文件（2.98 MB），PDF 由其经 Word 直接导出 |
 | **研究报告（Markdown 源稿）** | [report_v2/研究报告_v2.md](report_v2/研究报告_v2.md) | 报告源稿（约 3.7 万字符，其中汉字约 1.2 万），便于版本管理与查阅 |
-| **汇报展示（PPTX 终稿）** | [report_v2/作业三_PPT_2452628_倪绍鑫.pptx](report_v2/作业三_PPT_2452628_倪绍鑫.pptx) | **27 页**（26 主页 + 1 答辩备用页，4.76 MB），第 20、21 页直接内嵌全部 3 段 H.264 演示视频 |
-| **汇报展示（PDF 备份）** | [report_v2/作业三_PPT_2452628_倪绍鑫.pdf](report_v2/作业三_PPT_2452628_倪绍鑫.pdf) | 27 页矢量 PDF 备份（4.13 MB）；PDF 中视频不可播放，视频页已注明对应文件名 |
+| **汇报展示（PPTX 终稿）** | [report_v2/作业三_PPT_2452628_倪绍鑫.pptx](report_v2/作业三_PPT_2452628_倪绍鑫.pptx) | **28 页**（7.8 MB），第 20–23 页直接内嵌全部 8 段 H.264 演示视频（每页 2 段） |
+| **汇报展示（PDF 备份）** | [report_v2/作业三_PPT_2452628_倪绍鑫.pdf](report_v2/作业三_PPT_2452628_倪绍鑫.pdf) | 28 页 PDF 备份（4.9 MB）；PDF 中视频不可播放，视频页已注明对应文件名 |
 | **源代码（本人实现）** | `src/`、`scripts/` | `src/env/`（三阶段异质交互环境、持久槽位、稠密代价与责任归因、规则基线与 `RuleTTCShield`）、`src/world_model/`（RSSM、物理锚定残差头、Safe-Interactive Dreamer、训练器）、`src/baselines/`（SB3 PID-Lagrangian 包装）、`src/utils/`（统计）；`scripts/` 为门控、调度、评测、统计、绘图、视频、报告/PPT 生成脚本，运行说明见下文第三节 |
 | **配置、依赖与日志** | `results_v2/**/config.json`、`results_v2/tuning/`、`requirements_server.txt`、`logs/master_v2_latest.log` | 每次运行的完整超参数与 `git_commit` 字段；调参搜索空间与选中配置；4×H20 集群包版本快照；13.44 小时零失败运行主日志 |
-| **演示视频（3 段）** | `videos_v2/demo_comparison_v2.mp4`、`videos_v2/imagination_vs_reality_v2.mp4`、`videos_v2/demo_ood_aggr70_shield_v2.mp4` | 按 10 Hz 仿真逐帧渲染的 Matplotlib 鸟瞰视频（无黑帧）：① 同种子 Seed 1000010 三方闭环对比（1232×726，20 fps，2 倍速）；② 15 步纯开环残差世界模型 vs 恒速 CV vs 现实 + 代价曲线（1254×726，10 fps，实时）；③ OOD 70% 激进车护盾对比（1232×538，20 fps，2 倍速） |
+| **演示视频（8 段）** | `videos_v2/*.mp4` | 按 10 Hz 仿真逐帧渲染的 Matplotlib 鸟瞰视频（中文标注，闭环视频 20 fps 2 倍速）：① `demo_comparison_v2` 三种方法同场景对比；② `imagination_vs_reality_v2` 15 步纯开环想象 vs 恒速外推 vs 现实（实时）；③ `demo_ood_aggr70_shield_v2` 70% 激进车护盾对比；④ `demo_failure_shield_v2` 失败案例与护盾反事实；⑤ `demo_risk_awareness_v2` 实时风险感知曲线；⑥ `demo_noise_robustness_v2` 强噪声下本文 vs 规则；⑦ `demo_vs_ppolag_v2` 本文 vs PPO-Lag；⑧ `demo_dense_shield_v2` 高密度车流护盾对比 |
 | **典型案例剖析图与数据** | `figures_v2/fig11_case_studies_v2.png`、`results_v2/case_studies_v2.json` | 典型成功案例（Seed 1000010）与失败案例（Seed 1000080）逐帧剖析；失败案例按时间对齐比较“世界模型 1 步前瞻代价预测”与真实代价，并附同种子叠加 `RuleTTCShield` 的反事实回放 |
 | **论文图表（12 张 + 1 张辅助）** | `figures_v2/` | `fig01`–`fig11` + `fig_gate_g3_wm_diag.png` 为报告正文引用的 12 张图（Okabe-Ito 色盲友好配色、95% 分层 Bootstrap CI）；`fig_gate_g1_env_voi.png` 为 Gate G1 阶段的早期辅助图，正文使用其终版 `fig02` |
 | **门控与预登记文档** | `docs/gates.md`、`docs/preregistration.md`、`docs/decisions.md` | 预登记文档冻结于服务器端 Git 提交 `d4d85a2`，正式训练代码冻结于 `b192873`（交付包不含 `.git` 历史，可通过各运行目录 `config.json` 的 `git_commit` 字段核对）；共享安全代价预算 `d = 0.040`、固定配对测试种子 `1_000_000..1_000_099` 及 5 项预登记假设 H1–H5 |
@@ -59,9 +59,9 @@ bash scripts/check_remote_v2.sh
 python scripts/analyze_v2_results.py      # 计算 95% Bootstrap CI、IQM、Welch t + Holm 校正
 python scripts/generate_figures_v2.py     # 生成 figures_v2/ 下 fig01–fig10
 python scripts/generate_case_study_fig.py # 生成典型成功/失败案例剖析 fig11 与 case_studies_v2.json
-python scripts/render_videos_v2.py        # 按 10 Hz 仿真逐帧渲染 videos_v2/ 下全部 3 段 H.264 演示 MP4
+python scripts/render_videos_v2.py        # 按 10 Hz 仿真逐帧渲染 videos_v2/ 下全部 8 段 H.264 演示 MP4
 python scripts/build_report_docx_v2.py    # 将研究报告_v2.md 编译为排版规范的 Word 报告
-python scripts/build_ppt_v2.py            # 生成内嵌全部 3 段视频的 27 页 PPT
+python scripts/build_ppt_v2.py            # 生成内嵌全部 8 段视频的 28 页 PPT
 # PDF：在 Word / PowerPoint 中打开生成的 .docx / .pptx 后“另存为 PDF”即可
 python scripts/package_deliverables.py    # 把需提交的文件汇总复制到 交付_Canvas/
 ```
